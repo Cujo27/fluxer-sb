@@ -130,12 +130,13 @@ mod tests {
     use crate::config::{AppProxyConfig, HttpUrl};
     use crate::csp::CompiledCspPolicy;
     use axum::body::{Body, to_bytes};
+    use fluxer_common::config::EnvMap;
     use std::sync::Arc;
     use tower::ServiceExt;
 
     #[tokio::test]
     async fn default_sound_requests_serve_wav_bytes_instead_of_the_spa_shell() {
-        let mut config = AppProxyConfig::from_env();
+        let mut config = AppProxyConfig::from_env(&EnvMap::default());
         config.static_dir = format!("{}/../fluxer_static", env!("CARGO_MANIFEST_DIR"));
         // No SPA upstream is needed to serve an audio asset.
         config.index_upstream_url =

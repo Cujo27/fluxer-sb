@@ -73,10 +73,22 @@ const NAMED_FLUXER_ENV_OVERRIDES: Record<string, NamedEnvOverride> = {
 	FLUXER_S3_BUCKET_UPLOADS: {path: ['s3', 'buckets', 'uploads']},
 	FLUXER_S3_BUCKET_REPORTS: {path: ['s3', 'buckets', 'reports']},
 	FLUXER_S3_BUCKET_HARVESTS: {path: ['s3', 'buckets', 'harvests']},
+	FLUXER_S3_STORE_ID: {path: ['s3', 'store_id']},
+	FLUXER_S3_DUAL_STORE_ENABLED: {path: ['s3', 'dual_store_enabled'], parse: parseBoolean},
+	FLUXER_S3_FALLBACK_READS_ENABLED: {path: ['s3', 'fallback_reads_enabled'], parse: parseBoolean},
+	FLUXER_S3_FALLBACK_STORE_ID: {path: ['s3', 'fallback', 'store_id']},
+	FLUXER_S3_FALLBACK_ENDPOINT: {path: ['s3', 'fallback', 'endpoint']},
+	FLUXER_S3_FALLBACK_PUBLIC_ENDPOINT: {path: ['s3', 'fallback', 'presigned_url_base']},
+	FLUXER_S3_FALLBACK_FORCE_PATH_STYLE: {path: ['s3', 'fallback', 'force_path_style'], parse: parseBoolean},
+	FLUXER_S3_FALLBACK_REGION: {path: ['s3', 'fallback', 'region']},
+	FLUXER_S3_FALLBACK_ACCESS_KEY_ID: {path: ['s3', 'fallback', 'access_key_id']},
+	FLUXER_S3_FALLBACK_SECRET_ACCESS_KEY: {path: ['s3', 'fallback', 'secret_access_key']},
+	FLUXER_S3_FALLBACK_BUCKET_MAP: {path: ['s3', 'fallback', 'bucket_map']},
 	FLUXER_NATS_URL: {path: ['services', 'nats', 'core_url']},
 	FLUXER_NATS_JETSTREAM_URL: {path: ['services', 'nats', 'jetstream_url']},
 	FLUXER_NATS_AUTH_TOKEN: {path: ['services', 'nats', 'auth_token']},
 	FLUXER_API_PORT: {path: ['services', 'api', 'port'], parse: parseInteger},
+	FLUXER_API_METRICS_PORT: {path: ['services', 'api', 'metrics_port'], parse: parseInteger},
 	FLUXER_API_HOST: {path: ['services', 'api', 'host']},
 	FLUXER_API_HEADERS_TIMEOUT_MS: {path: ['services', 'api', 'headers_timeout_ms'], parse: parseInteger},
 	FLUXER_API_REQUEST_TIMEOUT_MS: {path: ['services', 'api', 'request_timeout_ms'], parse: parseInteger},
@@ -122,6 +134,13 @@ const NAMED_FLUXER_ENV_OVERRIDES: Record<string, NamedEnvOverride> = {
 		path: ['services', 'api', 'storage_change_feed', 'skip_buckets'],
 		parse: parseBucketList,
 	},
+	FLUXER_CASSANDRA_CAPTURE_MODE: {
+		path: ['services', 'api', 'cassandra_write_capture', 'mode'],
+		parse: parseCaptureMode,
+	},
+	FLUXER_CASSANDRA_CAPTURE_NATS_URL: {path: ['services', 'api', 'cassandra_write_capture', 'nats_url']},
+	FLUXER_CASSANDRA_CAPTURE_AUTH_TOKEN: {path: ['services', 'api', 'cassandra_write_capture', 'auth_token']},
+	FLUXER_CASSANDRA_CAPTURE_STREAM: {path: ['services', 'api', 'cassandra_write_capture', 'stream']},
 	FLUXER_API_UNFURL_IGNORED_HOSTS: {path: ['services', 'api', 'unfurl_ignored_hosts'], parse: parseCsv},
 	FLUXER_APP_ORIGIN_ALIASES: {path: ['services', 'api', 'app_origin_aliases'], parse: parseCsv},
 	FLUXER_API_DISCOVERY_PUBLIC_ENDPOINT: {path: ['services', 'api', 'discovery_public_endpoint']},
@@ -154,6 +173,15 @@ const NAMED_FLUXER_ENV_OVERRIDES: Record<string, NamedEnvOverride> = {
 	FLUXER_CONNECTION_INITIATION_SECRET: {path: ['auth', 'connection_initiation_secret']},
 	FLUXER_PROFILE_PSEUDONYM_SECRET: {path: ['auth', 'profile_pseudonym_secret']},
 	FLUXER_SSO_ALLOW_PRIVATE_ADDRESSES: {path: ['auth', 'sso_allow_private_addresses'], parse: parseBoolean},
+	FLUXER_SSO_ENABLED: {path: ['auth', 'sso', 'enabled'], parse: parseBoolean},
+	FLUXER_SSO_ENFORCED: {path: ['auth', 'sso', 'enforced'], parse: parseBoolean},
+	FLUXER_SSO_AUTO_PROVISION: {path: ['auth', 'sso', 'auto_provision'], parse: parseBoolean},
+	FLUXER_SSO_ISSUER: {path: ['auth', 'sso', 'issuer']},
+	FLUXER_SSO_CLIENT_ID: {path: ['auth', 'sso', 'client_id']},
+	FLUXER_SSO_CLIENT_SECRET: {path: ['auth', 'sso', 'client_secret']},
+	FLUXER_SSO_SCOPE: {path: ['auth', 'sso', 'scope']},
+	FLUXER_SSO_DISPLAY_NAME: {path: ['auth', 'sso', 'display_name']},
+	FLUXER_SSO_ALLOWED_DOMAINS: {path: ['auth', 'sso', 'allowed_domains'], parse: parseCsv},
 	FLUXER_VAPID_PUBLIC_KEY: {path: ['auth', 'vapid', 'public_key']},
 	FLUXER_VAPID_PRIVATE_KEY: {path: ['auth', 'vapid', 'private_key']},
 	FLUXER_VAPID_EMAIL: {path: ['auth', 'vapid', 'email']},
@@ -339,45 +367,7 @@ const NAMED_FLUXER_ENV_OVERRIDES: Record<string, NamedEnvOverride> = {
 	FLUXER_LABS_VISIONARY_ROLE_ID: {path: ['operator_pass', 'labs_visionary_role_id']},
 	FLUXER_LABS_OPERATORS_CHANNEL_ID: {path: ['operator_pass', 'labs_operators_channel_id']},
 	FLUXER_PAYMENT_DISPUTE_CLOSURE_EFFECTIVE_AT: {path: ['payment_disputes', 'closure_effective_at']},
-	FLUXER_OPERATOR_PASS_PRICE_RISES_AT: {path: ['operator_pass', 'price_rises_at']},
-	FLUXER_OPERATOR_PASS_GRACE_MINUTES: {path: ['operator_pass', 'grace_minutes'], parse: parseInteger},
 	FLUXER_OPERATOR_PASS_NOW: {path: ['operator_pass', 'now_override']},
-	FLUXER_OPERATOR_PASS_STANDARD_PRICE_USD: {
-		path: ['operator_pass', 'standard_prices_minor', 'usd'],
-		parse: parseInteger,
-	},
-	FLUXER_OPERATOR_PASS_STANDARD_PRICE_EUR: {
-		path: ['operator_pass', 'standard_prices_minor', 'eur'],
-		parse: parseInteger,
-	},
-	FLUXER_OPERATOR_PASS_STANDARD_PRICE_BRL: {
-		path: ['operator_pass', 'standard_prices_minor', 'brl'],
-		parse: parseInteger,
-	},
-	FLUXER_OPERATOR_PASS_STANDARD_PRICE_DKK: {
-		path: ['operator_pass', 'standard_prices_minor', 'dkk'],
-		parse: parseInteger,
-	},
-	FLUXER_OPERATOR_PASS_STANDARD_PRICE_INR: {
-		path: ['operator_pass', 'standard_prices_minor', 'inr'],
-		parse: parseInteger,
-	},
-	FLUXER_OPERATOR_PASS_STANDARD_PRICE_NOK: {
-		path: ['operator_pass', 'standard_prices_minor', 'nok'],
-		parse: parseInteger,
-	},
-	FLUXER_OPERATOR_PASS_STANDARD_PRICE_PLN: {
-		path: ['operator_pass', 'standard_prices_minor', 'pln'],
-		parse: parseInteger,
-	},
-	FLUXER_OPERATOR_PASS_STANDARD_PRICE_SEK: {
-		path: ['operator_pass', 'standard_prices_minor', 'sek'],
-		parse: parseInteger,
-	},
-	FLUXER_OPERATOR_PASS_STANDARD_PRICE_TRY: {
-		path: ['operator_pass', 'standard_prices_minor', 'try'],
-		parse: parseInteger,
-	},
 	FLUXER_OPERATOR_PASS_RELEASE_LISTS: {path: ['operator_pass', 'release_lists']},
 	FLUXER_OPERATOR_PASS_WITHDRAWAL_COUNTRIES: {path: ['operator_pass', 'withdrawal_countries']},
 	FLUXER_OPERATOR_PASS_WALL_TIERS: {path: ['operator_pass', 'wall_tiers']},
@@ -423,6 +413,8 @@ const NAMED_FLUXER_ENV_OVERRIDES: Record<string, NamedEnvOverride> = {
 	FLUXER_APP_STATUS_PAGE_INCIDENT_HISTORY_URL: {path: ['instance', 'branding', 'status_page_incident_history_url']},
 	FLUXER_INSTANCE_SETUP_CONFIGURED: {path: ['instance', 'setup', 'configured'], parse: parseBoolean},
 	FLUXER_SETUP_TOKEN: {path: ['instance', 'setup', 'token']},
+	FLUXER_INSTALL_METHOD: {path: ['instance', 'setup', 'install_method']},
+	FLUXER_SETUP_COMMAND: {path: ['instance', 'setup', 'command']},
 	FLUXER_ACCOUNT_IDENTITY: {path: ['instance', 'account_identity'], parse: parseAccountIdentity},
 	FLUXER_TAG_STYLE: {path: ['instance', 'tag_style'], parse: parseTagStyle},
 	FLUXER_AGE_POLICY_ENABLED: {path: ['instance', 'age_policy', 'enabled'], parse: parseBoolean},
@@ -485,6 +477,12 @@ function parseTagStyle(raw: string): string {
 	const value = raw.trim().toLowerCase();
 	if (value === 'none' || value === 'random') return value;
 	throw new Error('must be none or random');
+}
+
+function parseCaptureMode(raw: string): string {
+	const value = raw.trim().toLowerCase();
+	if (value === 'off' || value === 'behind') return value;
+	throw new Error('must be off or behind');
 }
 
 function parseSmtpTlsMode(raw: string): string {

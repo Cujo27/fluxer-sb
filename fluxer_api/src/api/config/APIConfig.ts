@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type {
-	OperatorPassPriceTable,
 	OperatorPassReleaseListTable,
 	OperatorPassWithdrawalCountryTable,
 } from '@app/api/operator_pass/OperatorPassPrices';
@@ -10,6 +9,7 @@ import type {CachePurgeAdapterName, StoreProductSlotName, VoiceTurnServerConfig}
 import type {AccountIdentityMode, TagStyle} from '@fluxer/constants/src/AccountIdentityConstants';
 import type {SmtpTlsMode} from '@fluxer/constants/src/SmtpConstants';
 import type {GeoEntry} from '@fluxer/schema/src/domains/geolocation/GeolocationSchemas';
+import type {InstallMethod} from '@fluxer/schema/src/domains/instance/InstanceSchemas';
 import type {OperatorPassCurrency} from '@fluxer/schema/src/domains/operator_pass/OperatorPassSchemas';
 import type {CassandraConsistencyName, CassandraSerialConsistencyName} from '@pkgs/cassandra/src/Client';
 
@@ -46,14 +46,11 @@ interface APICachePurgeTarget {
 }
 
 export interface OperatorPassConfig {
-	priceRisesAt: Date | null;
-	graceMs: number;
 	clockOffsetMs: number;
 	labsGuildId: bigint | null;
 	labsOperatorRoleId: bigint | null;
 	labsVisionaryRoleId: bigint | null;
 	labsOperatorsChannelId: bigint | null;
-	standardPricesMinor: OperatorPassPriceTable | null;
 	releaseLists: OperatorPassReleaseListTable;
 	withdrawalCountries: OperatorPassWithdrawalCountryTable;
 	disabledCurrencies: ReadonlySet<OperatorPassCurrency>;
@@ -85,6 +82,7 @@ export interface APIConfig {
 	nodeEnv: 'development' | 'production';
 	port: number;
 	host?: string;
+	metricsPort?: number;
 	headersTimeoutMs: number;
 	requestTimeoutMs: number;
 	maxInflightRequests: number;
@@ -138,6 +136,12 @@ export interface APIConfig {
 		enabled: boolean;
 		stream: string;
 		skipBuckets: Array<string>;
+	};
+	cassandraWriteCapture: {
+		mode: 'off' | 'behind';
+		natsUrl: string;
+		authToken: string;
+		stream: string;
 	};
 	search: {
 		engine: 'elasticsearch' | 'meilisearch' | 'none';
@@ -203,6 +207,21 @@ export interface APIConfig {
 			reports: string;
 			harvests: string;
 		};
+		storeId: string;
+		dualStoreEnabled: boolean;
+		fallbackReadsEnabled: boolean;
+		fallback:
+			| {
+					storeId: string;
+					endpoint: string;
+					presignedUrlBase: string | undefined;
+					forcePathStyle: boolean;
+					region: string;
+					accessKeyId: string;
+					secretAccessKey: string;
+					bucketMap: string;
+			  }
+			| undefined;
 	};
 	email: {
 		enabled: boolean;
@@ -313,6 +332,17 @@ export interface APIConfig {
 		connectionInitiationSecret: string;
 		profilePseudonymSecret: string;
 		ssoAllowPrivateAddresses: boolean;
+		sso: {
+			enabled: boolean | null;
+			enforced: boolean | null;
+			autoProvision: boolean | null;
+			issuer: string;
+			clientId: string;
+			clientSecret: string;
+			scope: string;
+			displayName: string;
+			allowedDomains: Array<string>;
+		};
 		passkeys: {
 			rpName: string;
 			rpId: string;
@@ -348,6 +378,8 @@ export interface APIConfig {
 		setup: {
 			configured: boolean;
 			token: string | null;
+			installMethod: InstallMethod | null;
+			command: string | null;
 		};
 		accountIdentity: AccountIdentityMode | null;
 		tagStyle: TagStyle | null;

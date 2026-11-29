@@ -79,9 +79,6 @@ impl Store {
         bucket: &str,
         key: &str,
     ) -> Result<HeadResult, StorageError> {
-        // A HEAD is a read, so it follows the same endpoint and signing policy as a body read.
-        // Sending it to the write origin instead would bypass the configured read endpoint and
-        // attach credentials to a read the operator configured as unsigned.
         let url = self.s3_read_url(bucket, key)?;
         let headers = self.read_headers(bucket, Method::HEAD, &url, &[])?;
         let response = self.client.head(&url).headers(headers).send().await?;
@@ -222,7 +219,11 @@ impl Store {
             .send()
             .await?;
         if !response.status().is_success() {
-            return Err(StorageError::S3(s3_error_summary(response).await));
+            let summary = s3_error_summary(response).await;
+            if options.upload_id.is_some() && summary.contains("NoSuchUpload") {
+                return Err(StorageError::NoSuchUpload);
+            }
+            return Err(StorageError::S3(summary));
         }
         Ok(header_str(response.headers(), header::ETAG))
     }
