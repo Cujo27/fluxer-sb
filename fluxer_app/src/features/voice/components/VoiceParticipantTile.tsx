@@ -995,7 +995,12 @@ const VoiceParticipantTileInner = observer(function VoiceParticipantTileInner({
 			>
 				{participantUser && (
 					<div
-						className={clsx(styles.tileAvatarRing, isActuallySpeaking ? styles.avatarRingSpeaking : styles.avatarRing)}
+						className={clsx(
+							styles.tileAvatarRing,
+							styles.avatarRing,
+							soundboardEffect && styles.avatarRingSoundboard,
+							isActuallySpeaking && !soundboardEffect && styles.avatarRingSpeaking,
+						)}
 						data-flx="voice.voice-participant-tile.media-node.avatar-ring"
 					>
 						<Avatar
@@ -1018,6 +1023,7 @@ const VoiceParticipantTileInner = observer(function VoiceParticipantTileInner({
 		guildId,
 		hasVideo,
 		isActuallySpeaking,
+		soundboardEffect,
 		isFocusedPlaceholderTile,
 		isMirroredOwnCamera,
 		isOwnScreenShare,
@@ -1045,6 +1051,7 @@ const VoiceParticipantTileInner = observer(function VoiceParticipantTileInner({
 						tileContextMenuOpen && voiceCallStyles.tileContextMenuActive,
 					)}
 					data-speaking={shouldShowTileSpeakingIndicator}
+					data-soundboard={shouldShowTileSpeakingIndicator && !!soundboardEffect}
 					data-video-muted={isFocusedPlaceholderTile || !hasVideo || (shouldHideOwnScreenShareVideo && !frozenFrameUrl)}
 					data-source={sourceAttr}
 					data-tile-presentation={presentation}

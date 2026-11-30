@@ -254,6 +254,7 @@ export const GroupedVoiceParticipant = observer(function GroupedVoiceParticipant
 								user={user}
 								size={24}
 								speaking={stateAgg.anySpeaking}
+								soundboardChannelId={voiceStates[0]?.channel_id}
 								guildId={guildId}
 								data-flx="app.grouped-voice-participant.avatar-with-presence"
 							/>

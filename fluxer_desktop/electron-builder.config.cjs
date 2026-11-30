@@ -1755,6 +1755,11 @@ module.exports = {
 			to: 'badges',
 			filter: ['**/*'],
 		},
+		{
+			from: 'build_resources/icons-voice/',
+			to: 'icons-voice',
+			filter: ['tray-*.png'],
+		},
 		...(targetPlatform === 'darwin'
 			? [{from: `build_resources/${iconDir}/_compiled/Assets.car`, to: 'Assets.car'}]
 			: []),

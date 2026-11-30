@@ -31,6 +31,7 @@ import {LimitedProfileNotice} from '@app/features/user/components/popouts/Limite
 import {UserProfileBadges} from '@app/features/user/components/popouts/UserProfileBadges';
 import {UserProfileDataWarning} from '@app/features/user/components/popouts/UserProfileDataWarning';
 import styles from '@app/features/user/components/popouts/UserProfilePopout.module.css';
+import {UserProfilePopoutMessageInput} from '@app/features/user/components/popouts/UserProfilePopoutMessageInput';
 import {
 	UserProfileConnections,
 	UserProfileMembershipInfo,
@@ -387,16 +388,25 @@ export const UserProfilePopout: React.FC<UserProfilePopoutProps> = observer(
 					<Trans>Edit profile</Trans>
 				</Button>
 			);
+		} else if (showProfileFooter && !isCurrentUser && !isBlocked) {
+			footerAction = (
+				<UserProfilePopoutMessageInput
+					userId={user.id}
+					displayName={displayName}
+					onSent={requestClose}
+					data-flx="user.user-profile-popout.message-input"
+				/>
+			);
 		} else if (showProfileFooter && !isCurrentUser) {
 			footerAction = (
 				<Button
 					small={true}
 					fitContainer={true}
 					leftIcon={<ChatTeardropIcon className={styles.iconSmall} data-flx="user.user-profile-popout.icon-small--3" />}
-					onClick={isBlocked ? handleOpenBlockedDm : handleMessage}
+					onClick={handleOpenBlockedDm}
 					data-flx="user.user-profile-popout.button.open-blocked-dm"
 				>
-					{isBlocked ? i18n._(OPEN_DM_DESCRIPTOR) : <Trans context="message-action">Message</Trans>}
+					{i18n._(OPEN_DM_DESCRIPTOR)}
 				</Button>
 			);
 		}

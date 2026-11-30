@@ -10,6 +10,7 @@ import {getAppRemScale} from '@app/features/ui/utils/AppZoomUtils';
 import type {User} from '@app/features/user/models/User';
 import * as AvatarUtils from '@app/features/user/utils/AvatarUtils';
 import {parseAvatarHash} from '@app/features/user/utils/AvatarUtils';
+import SoundboardEffects from '@app/features/voice/state/SoundboardEffects';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
 import {MicrophoneSlashIcon, SpeakerSlashIcon} from '@phosphor-icons/react';
@@ -32,6 +33,8 @@ interface Props {
 	user: User;
 	size: number;
 	speaking?: boolean;
+	/** Voice channel the user is in; while their soundboard sound plays there, the halo turns blue. */
+	soundboardChannelId?: string | null;
 	muted?: boolean;
 	deafened?: boolean;
 	className?: string;
@@ -44,6 +47,7 @@ export const AvatarWithPresence: React.FC<Props> = observer(function AvatarWithP
 	user,
 	size,
 	speaking,
+	soundboardChannelId,
 	muted,
 	deafened,
 	className,
@@ -74,7 +78,8 @@ export const AvatarWithPresence: React.FC<Props> = observer(function AvatarWithP
 	const src = resolveSrc('static');
 	const animatedSrc = isAnimatableAvatar ? resolveSrc('animated') : null;
 	const hoverSrc = animatedSrc && animatedSrc !== src ? animatedSrc : undefined;
-	const speakingNow = speaking === true;
+	const playingSoundboard = soundboardChannelId != null && SoundboardEffects.get(soundboardChannelId, user.id) != null;
+	const speakingNow = speaking === true || playingSoundboard;
 	const settingsAllowAnimation = useShouldAnimate({
 		kind: 'avatar',
 		isAnimated: isAnimatableAvatar,
@@ -126,7 +131,11 @@ export const AvatarWithPresence: React.FC<Props> = observer(function AvatarWithP
 			avatarUrl={src}
 			hoverAvatarUrl={isAnimatedAvatarLoaded ? hoverSrc : undefined}
 			shouldPlayAnimated={wantsAnimatedAvatar && isAnimatedAvatarLoaded}
-			className={clsx(styles.container, speaking && styles.containerSpeaking, className)}
+			className={clsx(
+				styles.container,
+				playingSoundboard ? styles.containerSoundboard : speaking && styles.containerSpeaking,
+				className,
+			)}
 			userTag={ariaLabel ?? user.displayName}
 			disableStatusTooltip
 			customStatusBadge={voiceBadge}

@@ -12,6 +12,12 @@
 	outline-color: #22c55e;
 }
 
+.containerSoundboard {
+	outline-style: solid;
+	outline-width: min(0.1875rem, 10cqi);
+	outline-color: #3b82f6;
+}
+
 .voiceIndicatorIcon {
 	display: block;
 	width: 66%;

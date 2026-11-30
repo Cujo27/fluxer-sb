@@ -80,6 +80,10 @@
 	border-width: var(--speaking-indicator-width);
 }
 
+.lkParticipantTile[data-soundboard='true']::after {
+	border-color: #3b82f6;
+}
+
 .lkParticipantTile video {
 	width: 100%;
 	height: 100%;

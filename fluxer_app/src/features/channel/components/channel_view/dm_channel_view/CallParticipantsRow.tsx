@@ -180,6 +180,7 @@ export const CallParticipantsRow = observer(
 										user={user}
 										size={scaledAvatarSize}
 										speaking={participantEntry?.speaking}
+										soundboardChannelId={channel.id}
 										muted={participantEntry?.selfMute}
 										deafened={participantEntry?.selfDeaf}
 										guildId={channel.guildId}

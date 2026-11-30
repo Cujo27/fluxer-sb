@@ -110,6 +110,11 @@
 	box-shadow: 0 0 0 0.1875rem var(--status-online);
 }
 
+.avatarRingSoundboard {
+	border-radius: 624.9375rem;
+	box-shadow: 0 0 0 0.1875rem #3b82f6;
+}
+
 .tileAvatarRing {
 	--tile-avatar-size: max(
 		2.75rem,

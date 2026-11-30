@@ -15,6 +15,7 @@ import ThemeSettingsState from '@app/features/theme_settings/state/ThemeSettings
 import {getElectronAPI, isDesktop} from '@app/features/ui/utils/NativeUtils';
 import StatusExpiry from '@app/features/user/state/StatusExpiry';
 import UserSettings from '@app/features/user/state/UserSettings';
+import {resolveVoiceParticipantSpeaking} from '@app/features/voice/components/VoiceParticipantDisplayState';
 import VoiceRuntime from '@app/features/voice/engine/VoiceRuntime';
 import {selectVoiceEngineV2AppConnectionWithFallback} from '@app/features/voice/engine/v2/VoiceEngineV2AppSelectors';
 import LocalVoiceState from '@app/features/voice/state/LocalVoiceState';
@@ -63,6 +64,18 @@ function resolveVoiceConnectionProjection(): {connected: boolean; channelId: str
 	});
 }
 
+function resolveLocalVoiceSpeaking(connected: boolean): boolean {
+	const userId = Authentication.currentUserId;
+	if (!connected || !userId) return false;
+	return resolveVoiceParticipantSpeaking({
+		participant: VoiceRuntime.getParticipantByUserIdAndConnectionId(userId, VoiceRuntime.connectionId),
+		voiceState: VoiceRuntime.getCurrentUserVoiceState(VoiceRuntime.guildId),
+		isLocalConnection: true,
+		localSelfMute: LocalVoiceState.getSelfMute(),
+		permissionMuted: false,
+	});
+}
+
 export function initializeDesktopTrayBridge(): (() => void) | null {
 	if (!isDesktop()) return null;
 	const electronApi = getElectronAPI();
@@ -72,6 +85,7 @@ export function initializeDesktopTrayBridge(): (() => void) | null {
 		const channelId = voiceConnection.channelId;
 		electronApi.setTrayRuntimeState?.({
 			voiceConnected: voiceConnection.connected,
+			voiceSpeaking: resolveLocalVoiceSpeaking(voiceConnection.connected),
 			voiceChannelLabel: resolveVoiceChannelLabel(channelId),
 			selfMute: LocalVoiceState.getSelfMute(),
 			selfDeaf: LocalVoiceState.getSelfDeaf(),
@@ -94,6 +108,7 @@ export function initializeDesktopTrayBridge(): (() => void) | null {
 			return {
 				mediaEngineVersion: VoiceRuntime.getMobxSnapshot(),
 				connected: voiceConnection.connected,
+				speaking: resolveLocalVoiceSpeaking(voiceConnection.connected),
 				channelId: voiceConnection.channelId,
 				selfMute: LocalVoiceState.getSelfMute(),
 				selfDeaf: LocalVoiceState.getSelfDeaf(),

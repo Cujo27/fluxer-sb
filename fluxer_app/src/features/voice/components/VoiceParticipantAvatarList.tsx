@@ -327,6 +327,7 @@ function VoiceParticipantPopoutRow({entry, guildId, channelId}: VoiceParticipant
 						user={entry.user}
 						size={24}
 						speaking={entry.speaking}
+						soundboardChannelId={channelId}
 						muted={entry.selfMute}
 						deafened={entry.selfDeaf}
 						guildId={guildId}
@@ -440,6 +441,7 @@ export const VoiceParticipantSpeakingAvatarStack: React.FC<VoiceParticipantSpeak
 							user={user}
 							size={avatarSize}
 							speaking={speaking}
+							soundboardChannelId={channelId}
 							muted={entry?.selfMute}
 							deafened={entry?.selfDeaf}
 							guildId={guildId}
@@ -583,6 +585,7 @@ export const VoiceParticipantWrappedAvatarList: React.FC<VoiceParticipantWrapped
 					user={entry.user}
 					size={avatarSize}
 					speaking={entry.speaking}
+					soundboardChannelId={channelId}
 					muted={entry.selfMute}
 					deafened={entry.selfDeaf}
 					guildId={guildId}

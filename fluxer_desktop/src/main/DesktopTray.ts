@@ -71,6 +71,14 @@ let trayUnreadBadge = 0;
 let trayBaseIcon: Electron.NativeImage | null = null;
 let appliedTrayIconKey: string | null = null;
 const trayIconCache = new Map<string, Electron.NativeImage>();
+const voiceTrayIconCache = new Map<string, Electron.NativeImage | null>();
+const VOICE_ICON_DIR_NAME = 'icons-voice';
+const VOICE_ICON_STATE_KEYS = new Set<keyof TrayRuntimeStatePayload>([
+	'voiceConnected',
+	'voiceSpeaking',
+	'selfMute',
+	'selfDeaf',
+]);
 
 const MAX_PENDING_TRAY_ACTIONS = 16;
 const ACCOUNT_MENU_REFRESH_INTERVAL_MS = 1000;
@@ -81,6 +89,7 @@ type TrayPresenceStatus = SharedTrayPresenceStatus;
 
 const trayState: TrayRuntimeStatePayload = {
 	voiceConnected: false,
+	voiceSpeaking: false,
 	voiceChannelLabel: null,
 	selfMute: false,
 	selfDeaf: false,
@@ -107,11 +116,12 @@ export function updateTrayRuntimeState(update: Partial<TrayRuntimeStatePayload>,
 	const privacyChanged =
 		typeof update.hidePersonalInformation === 'boolean' &&
 		update.hidePersonalInformation !== trayState.hidePersonalInformation;
-	const changed = (Object.keys(update) as Array<keyof TrayRuntimeStatePayload>).some(
+	const changedKeys = (Object.keys(update) as Array<keyof TrayRuntimeStatePayload>).filter(
 		(key) => update[key] !== trayState[key],
 	);
 	Object.assign(trayState, update);
-	if (changed) refreshDesktopTrayMenu();
+	if (changedKeys.some((key) => key !== 'voiceSpeaking')) refreshDesktopTrayMenu();
+	if (changedKeys.some((key) => VOICE_ICON_STATE_KEYS.has(key))) syncTrayIcon(false);
 	if (privacyChanged) {
 		for (const listener of Array.from(privacyListeners)) listener();
 	}
@@ -251,9 +261,10 @@ function createTrayImage(
 			height: number;
 		};
 		template?: boolean;
+		dirs?: Array<string>;
 	},
 ): Electron.NativeImage | null {
-	for (const dir of getCandidateIconDirs()) {
+	for (const dir of options?.dirs ?? getCandidateIconDirs()) {
 		for (const fileName of fileNames) {
 			const candidate = path.join(dir, fileName);
 			if (!fs.existsSync(candidate)) {
@@ -324,7 +335,35 @@ function refreshKdePanelTheme(): void {
 		.catch((error: unknown) => logger.warn('Could not read the KDE panel colours', {error}));
 }
 
+// Fixed artwork shown while in voice. Each file ships with @1.25x…@5x siblings, which
+// nativeImage.createFromPath loads as scale representations, so it must not be resized.
+function getVoiceTrayIcon(fileName: string): Electron.NativeImage | null {
+	if (!voiceTrayIconCache.has(fileName)) {
+		const dirs = [
+			path.join(getAppResourcesPath(), VOICE_ICON_DIR_NAME),
+			path.join(app.getAppPath(), 'build_resources', VOICE_ICON_DIR_NAME),
+			path.resolve(process.cwd(), 'build_resources', VOICE_ICON_DIR_NAME),
+			path.resolve(process.cwd(), 'fluxer_desktop', 'build_resources', VOICE_ICON_DIR_NAME),
+		];
+		const image = createTrayImage([fileName], {dirs: [...new Set(dirs)]});
+		if (!image) logger.warn('Voice tray icon is missing; using the regular tray icon', {fileName});
+		voiceTrayIconCache.set(fileName, image);
+	}
+	return voiceTrayIconCache.get(fileName) ?? null;
+}
+
+function resolveVoiceTrayIconFileName(): string {
+	if (trayState.selfDeaf) return 'tray-deafened.png';
+	if (trayState.selfMute) return 'tray-muted.png';
+	return trayState.voiceSpeaking ? 'tray-speaking.png' : 'tray-connected.png';
+}
+
 function resolveTrayIcon(): {key: string; image: Electron.NativeImage} | null {
+	if (trayState.voiceConnected) {
+		const fileName = resolveVoiceTrayIconFileName();
+		const image = getVoiceTrayIcon(fileName);
+		if (image) return {key: fileName, image};
+	}
 	trayBaseIcon ??= createTrayIcon();
 	if (!trayBaseIcon) return null;
 	const settings = getDesktopWindowBehaviorSettings();
