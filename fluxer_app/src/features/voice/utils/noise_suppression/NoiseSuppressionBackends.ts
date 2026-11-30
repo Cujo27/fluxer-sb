@@ -50,7 +50,7 @@ const DESCRIPTORS: Readonly<Record<VoiceNoiseSuppressionBackend, NoiseSuppressio
 		preservesInputChannels: false,
 		supportedSampleRates: null,
 		requiresWasmSimd: false,
-		usesSuppressionStrength: true,
+		usesSuppressionStrength: false,
 	},
 	speex: {
 		id: 'speex',
@@ -129,10 +129,19 @@ export function isNoiseSuppressionBackendSupported(
 	return getNoiseSuppressionUnsupportedReason(backend, capabilities) === null;
 }
 
+const DEEP_FILTER_FALLBACK_ORDER: ReadonlyArray<VoiceNoiseSuppressionBackend> = ['rnnoise', 'standard', 'none'];
+const DEFAULT_FALLBACK_ORDER: ReadonlyArray<VoiceNoiseSuppressionBackend> = ['standard', 'none'];
+
+export function getNoiseSuppressionFallbackOrder(
+	backend: VoiceNoiseSuppressionBackend,
+): ReadonlyArray<VoiceNoiseSuppressionBackend> {
+	return backend === 'deep_filter' ? DEEP_FILTER_FALLBACK_ORDER : DEFAULT_FALLBACK_ORDER;
+}
+
 export function selectUsableNoiseSuppressionBackend(
 	requested: VoiceNoiseSuppressionBackend,
 	capabilities: NoiseSuppressionRuntimeCapabilities,
-	fallbackOrder: ReadonlyArray<VoiceNoiseSuppressionBackend> = ['standard', 'none'],
+	fallbackOrder: ReadonlyArray<VoiceNoiseSuppressionBackend> = getNoiseSuppressionFallbackOrder(requested),
 ): VoiceNoiseSuppressionBackend {
 	if (isNoiseSuppressionBackendSupported(requested, capabilities)) return requested;
 	for (const candidate of fallbackOrder) {

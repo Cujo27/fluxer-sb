@@ -12,6 +12,14 @@ import type {
 	ScreenShareScalabilityModePreference,
 } from '@app/features/voice/utils/CodecCapabilityDetector';
 import {
+	clampDeepFilterTuningDb,
+	DEEP_FILTER_INPUT_GAIN_DB,
+	DEEP_FILTER_OUTPUT_GAIN_DB,
+	DEEP_FILTER_SUPPRESSION_DB,
+	type DeepFilterTuning,
+	resolveDeepFilterTuning,
+} from '@app/features/voice/utils/noise_suppression/DeepFilterTuning';
+import {
 	isVoiceNoiseSuppressionBackend,
 	type VoiceNoiseSuppressionBackend,
 } from '@app/features/voice/utils/noise_suppression/NoiseSuppressionBackends';
@@ -24,6 +32,7 @@ import {
 import {areVoiceBackgroundsAvailable} from '@app/features/voice/utils/VoiceBackgroundAvailability';
 import {
 	DEFAULT_VOICE_PROCESSING_MODE,
+	VOICE_PROCESSING_MODES,
 	type VoiceProcessingMode,
 } from '@app/features/voice/utils/VoiceProcessingProfile';
 import {clampVoiceVolumePercent} from '@app/features/voice/utils/VoiceVolumeUtils';
@@ -73,6 +82,9 @@ export type VoiceSettingsUpdate = Partial<{
 	noiseSuppressionBackend: VoiceNoiseSuppressionBackend | null;
 	stereoMicrophone: boolean | null;
 	voiceProcessingMode: VoiceProcessingMode;
+	deepFilterSuppressionDb: number;
+	deepFilterInputGainDb: number;
+	deepFilterOutputGainDb: number;
 	cameraResolution: CameraResolution;
 	mirrorCamera: boolean;
 	screenshareResolution: ScreenshareResolution;
@@ -433,6 +445,9 @@ class VoiceSettings {
 	stereoMicrophonePrefV1: boolean | null = null;
 	voiceProcessingMode: VoiceProcessingMode = DEFAULT_VOICE_PROCESSING_MODE;
 	voiceProcessingModeByDeviceLabel: Record<string, VoiceProcessingMode> = {};
+	deepFilterSuppressionDb = DEEP_FILTER_SUPPRESSION_DB.default;
+	deepFilterInputGainDb = DEEP_FILTER_INPUT_GAIN_DB.default;
+	deepFilterOutputGainDb = DEEP_FILTER_OUTPUT_GAIN_DB.default;
 	cameraResolution: CameraResolution = 'medium';
 	mirrorCamera = true;
 	screenshareResolution: ScreenshareResolution = 'medium';
@@ -507,6 +522,7 @@ class VoiceSettings {
 				getInputVolume: false,
 				getOutputVolume: false,
 				getVoiceProcessingMode: false,
+				getDeepFilterTuning: false,
 				getCameraResolution: false,
 				getMirrorCamera: false,
 				getScreenshareResolution: false,
@@ -611,6 +627,9 @@ class VoiceSettings {
 				'stereoMicrophonePrefV1',
 				'voiceProcessingMode',
 				'voiceProcessingModeByDeviceLabel',
+				'deepFilterSuppressionDb',
+				'deepFilterInputGainDb',
+				'deepFilterOutputGainDb',
 				'cameraResolution',
 				'mirrorCamera',
 				'screenshareResolution',
@@ -859,6 +878,14 @@ class VoiceSettings {
 		return this.backgroundBlurStrength;
 	}
 
+	getDeepFilterTuning(): DeepFilterTuning {
+		return resolveDeepFilterTuning(
+			clampDeepFilterTuningDb(DEEP_FILTER_SUPPRESSION_DB, this.deepFilterSuppressionDb),
+			clampDeepFilterTuningDb(DEEP_FILTER_INPUT_GAIN_DB, this.deepFilterInputGainDb),
+			clampDeepFilterTuningDb(DEEP_FILTER_OUTPUT_GAIN_DB, this.deepFilterOutputGainDb),
+		);
+	}
+
 	getShowNonVideoParticipants(): boolean {
 		return this.showNonVideoParticipants;
 	}
@@ -993,6 +1020,10 @@ class VoiceSettings {
 			this.noiseSuppressionBackend = validated.noiseSuppressionBackend;
 		if (validated.stereoMicrophone !== undefined) this.stereoMicrophone = validated.stereoMicrophone;
 		if (validated.voiceProcessingMode !== undefined) this.voiceProcessingMode = validated.voiceProcessingMode;
+		if (validated.deepFilterSuppressionDb !== undefined)
+			this.deepFilterSuppressionDb = validated.deepFilterSuppressionDb;
+		if (validated.deepFilterInputGainDb !== undefined) this.deepFilterInputGainDb = validated.deepFilterInputGainDb;
+		if (validated.deepFilterOutputGainDb !== undefined) this.deepFilterOutputGainDb = validated.deepFilterOutputGainDb;
 		if (validated.cameraResolution !== undefined) this.cameraResolution = validated.cameraResolution;
 		if (validated.mirrorCamera !== undefined) this.mirrorCamera = validated.mirrorCamera;
 		if (validated.screenshareResolution !== undefined) this.screenshareResolution = validated.screenshareResolution;
@@ -1080,8 +1111,7 @@ class VoiceSettings {
 
 	private validateSettings(data: VoiceSettingsUpdate): VoiceSettingsUpdate {
 		let voiceProcessingMode = data.voiceProcessingMode ?? this.voiceProcessingMode;
-		const validVoiceProcessingModes: Array<VoiceProcessingMode> = ['voice', 'studio', 'custom'];
-		if (!validVoiceProcessingModes.includes(voiceProcessingMode)) {
+		if (!VOICE_PROCESSING_MODES.includes(voiceProcessingMode)) {
 			voiceProcessingMode = DEFAULT_VOICE_PROCESSING_MODE;
 		}
 		const cameraResolution =
@@ -1121,6 +1151,18 @@ class VoiceSettings {
 			stereoMicrophone:
 				data.stereoMicrophone === undefined ? this.stereoMicrophone : validateStereoMicrophone(data.stereoMicrophone),
 			voiceProcessingMode,
+			deepFilterSuppressionDb: clampDeepFilterTuningDb(
+				DEEP_FILTER_SUPPRESSION_DB,
+				data.deepFilterSuppressionDb ?? this.deepFilterSuppressionDb,
+			),
+			deepFilterInputGainDb: clampDeepFilterTuningDb(
+				DEEP_FILTER_INPUT_GAIN_DB,
+				data.deepFilterInputGainDb ?? this.deepFilterInputGainDb,
+			),
+			deepFilterOutputGainDb: clampDeepFilterTuningDb(
+				DEEP_FILTER_OUTPUT_GAIN_DB,
+				data.deepFilterOutputGainDb ?? this.deepFilterOutputGainDb,
+			),
 			cameraResolution,
 			mirrorCamera: data.mirrorCamera ?? this.mirrorCamera,
 			screenshareResolution,

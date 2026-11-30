@@ -2,6 +2,7 @@
 
 import {
 	getNoiseSuppressionBackendDescriptor,
+	getNoiseSuppressionFallbackOrder,
 	type VoiceNoiseSuppressionBackend,
 } from '@app/features/voice/utils/noise_suppression/NoiseSuppressionBackends';
 import {makeAutoObservable} from 'mobx';
@@ -67,7 +68,11 @@ class NoiseSuppressionAvailability {
 	}
 
 	resolveEffectiveBackend(requested: VoiceNoiseSuppressionBackend): VoiceNoiseSuppressionBackend {
-		return this.isBackendUsable(requested) ? requested : 'standard';
+		if (this.isBackendUsable(requested)) return requested;
+		for (const candidate of getNoiseSuppressionFallbackOrder(requested)) {
+			if (candidate !== 'none' && this.isBackendUsable(candidate)) return candidate;
+		}
+		return 'standard';
 	}
 
 	getFallback(requested: VoiceNoiseSuppressionBackend): NoiseSuppressionFallback | null {

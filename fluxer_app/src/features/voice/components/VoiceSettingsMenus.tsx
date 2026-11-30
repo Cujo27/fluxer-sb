@@ -50,8 +50,13 @@ import {
 	VOICE_OUTPUT_DEVICE_DESCRIPTOR,
 	VOICE_OUTPUT_VOLUME_DESCRIPTOR,
 	VOICE_P2P_SWITCH_TO_STANDARD_DESCRIPTOR,
+	VOICE_SUPPRESS_NOISE_PROFILE_DESCRIPTOR,
 } from '@app/features/voice/utils/VoiceMessageDescriptors';
-import {getActiveVoiceProcessingMode, type VoiceProcessingMode} from '@app/features/voice/utils/VoiceProcessingProfile';
+import {
+	getActiveVoiceProcessingMode,
+	VOICE_PROCESSING_MODES,
+	type VoiceProcessingMode,
+} from '@app/features/voice/utils/VoiceProcessingProfile';
 import {
 	CUSTOM_DESCRIPTOR_2 as CUSTOM_DESCRIPTOR,
 	DEFAULT_3_DESCRIPTOR,
@@ -183,6 +188,7 @@ const VoiceInputProfileSubmenu: React.FC = observer(() => {
 	const {i18n} = useLingui();
 	const processingMode = getActiveVoiceProcessingMode(VoiceSettings);
 	const processingModeLabels: Record<VoiceProcessingMode, string> = {
+		suppress: i18n._(VOICE_SUPPRESS_NOISE_PROFILE_DESCRIPTOR),
 		voice: i18n._(VOICE_FOCUSED_VOICE_PROFILE_DESCRIPTOR),
 		studio: i18n._(VOICE_DIRECT_INPUT_PROFILE_DESCRIPTOR),
 		custom: i18n._(CUSTOM_DESCRIPTOR),
@@ -193,7 +199,7 @@ const VoiceInputProfileSubmenu: React.FC = observer(() => {
 			hint={processingModeLabels[processingMode]}
 			render={() => (
 				<>
-					{(['voice', 'studio', 'custom'] as const).map((mode) => (
+					{VOICE_PROCESSING_MODES.map((mode) => (
 						<MenuItemRadio
 							key={mode}
 							selected={processingMode === mode}

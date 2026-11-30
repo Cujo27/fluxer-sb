@@ -1,0 +1,55 @@
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-3);
+	padding-top: 0.75rem;
+	border-top: 0.0625rem solid var(--background-modifier-accent);
+}
+
+.toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--spacing-2);
+	width: 100%;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: var(--text-secondary);
+	font-weight: 600;
+	font-size: 0.875rem;
+	cursor: pointer;
+	text-align: start;
+}
+
+.caret {
+	width: 1rem;
+	height: 1rem;
+	flex-shrink: 0;
+	transition: transform 0.2s ease-out;
+}
+
+.caretExpanded {
+	transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.caret {
+		transition: none;
+	}
+}
+
+.content {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.sliderDescription {
+	margin-bottom: 0.75rem;
+}
+
+.footer {
+	display: flex;
+	justify-content: flex-end;
+}

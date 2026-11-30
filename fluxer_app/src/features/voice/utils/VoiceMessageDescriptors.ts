@@ -190,6 +190,10 @@ export const VOICE_OUTPUT_VOLUME_DESCRIPTOR = msg({
 	message: 'Output volume',
 	comment: 'Voice settings slider label for speaker or output volume.',
 });
+export const VOICE_SUPPRESS_NOISE_PROFILE_DESCRIPTOR = msg({
+	message: 'Suppress noise',
+	comment: 'Voice input processing profile that removes background noise with DeepFilterNet.',
+});
 export const VOICE_FOCUSED_VOICE_PROFILE_DESCRIPTOR = msg({
 	message: 'Focused voice',
 	comment: 'Voice input processing profile optimized for spoken voice.',

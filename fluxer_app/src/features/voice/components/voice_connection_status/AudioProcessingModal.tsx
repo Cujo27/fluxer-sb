@@ -25,13 +25,22 @@ import {
 	VOICE_ECHO_CANCELLATION_DESCRIPTOR,
 	VOICE_FOCUSED_VOICE_PROFILE_DESCRIPTOR,
 	VOICE_NOISE_SUPPRESSION_DESCRIPTOR,
+	VOICE_SUPPRESS_NOISE_PROFILE_DESCRIPTOR,
 } from '@app/features/voice/utils/VoiceMessageDescriptors';
-import {getActiveVoiceProcessingMode, type VoiceProcessingMode} from '@app/features/voice/utils/VoiceProcessingProfile';
+import {
+	getActiveVoiceProcessingMode,
+	usesVoiceStyleProcessing,
+	type VoiceProcessingMode,
+} from '@app/features/voice/utils/VoiceProcessingProfile';
 import {CUSTOM_DESCRIPTOR_2 as CUSTOM_DESCRIPTOR} from '@app/features/voice/utils/VoiceSharedMessageDescriptors';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
 
+const SUPPRESS_NOISE_OPTION_DESCRIPTION_DESCRIPTOR = msg({
+	message: 'Removes background noise like keyboards and fans.',
+	comment: 'Description for the suppress-noise option in the voice processing settings radio group.',
+});
 const FOCUSED_VOICE_OPTION_DESCRIPTION_DESCRIPTOR = msg({
 	message: 'Cleans up your mic for clear speech.',
 	comment: 'Description for the focused-voice option in the voice processing settings radio group.',
@@ -67,6 +76,11 @@ export const AudioProcessingModal = observer(() => {
 	const noiseSuppressionChoice = getSelectedNoiseSuppressionChoice();
 	const noiseSuppressionFallbackMessage = getNoiseSuppressionFallbackMessage(i18n);
 	const modeOptions: Array<RadioOption<VoiceProcessingMode>> = [
+		{
+			value: 'suppress',
+			name: i18n._(VOICE_SUPPRESS_NOISE_PROFILE_DESCRIPTOR),
+			desc: i18n._(SUPPRESS_NOISE_OPTION_DESCRIPTION_DESCRIPTOR),
+		},
 		{
 			value: 'voice',
 			name: i18n._(VOICE_FOCUSED_VOICE_PROFILE_DESCRIPTOR),
@@ -111,7 +125,7 @@ export const AudioProcessingModal = observer(() => {
 						aria-label={i18n._(VOICE_PROCESSING_DESCRIPTOR)}
 						data-flx="voice.voice-connection-status.audio-processing-modal.radio-group.update"
 					/>
-					{mode === 'voice' && noiseSuppressionFallbackMessage && (
+					{usesVoiceStyleProcessing(mode) && noiseSuppressionFallbackMessage && (
 						<p data-flx="voice.voice-connection-status.audio-processing-modal.p">{noiseSuppressionFallbackMessage}</p>
 					)}
 					{mode === 'custom' && (

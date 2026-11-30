@@ -3,11 +3,15 @@
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
 import NoiseSuppressionAvailability from '@app/features/voice/utils/noise_suppression/NoiseSuppressionAvailability';
 import type {VoiceNoiseSuppressionBackend} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionBackends';
-import {resolveNoiseSuppressionBackend} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionSelection';
+import {
+	resolveModeNoiseSuppressionBackend,
+	resolveNoiseSuppressionBackend,
+} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionSelection';
 import {
 	getActiveInputDeviceLabel,
 	getActiveVoiceProcessingMode,
 	resolveVoiceProcessingFromStateForDeviceLabel,
+	usesVoiceStyleProcessing,
 } from '@app/features/voice/utils/VoiceProcessingProfile';
 
 export function readNoiseSuppressionBackend(): VoiceNoiseSuppressionBackend {
@@ -17,7 +21,8 @@ export function readNoiseSuppressionBackend(): VoiceNoiseSuppressionBackend {
 export function readRequestedNoiseSuppressionBackend(): VoiceNoiseSuppressionBackend {
 	const mode = getActiveVoiceProcessingMode(VoiceSettings);
 	if (mode === 'studio') return 'none';
-	return resolveNoiseSuppressionBackend(mode === 'voice' ? null : VoiceSettings.getNoiseSuppressionBackend());
+	if (usesVoiceStyleProcessing(mode)) return resolveModeNoiseSuppressionBackend(mode);
+	return resolveNoiseSuppressionBackend(VoiceSettings.getNoiseSuppressionBackend());
 }
 
 export function readEffectiveNoiseSuppressionBackend(): VoiceNoiseSuppressionBackend {

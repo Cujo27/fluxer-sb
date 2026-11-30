@@ -8,12 +8,13 @@ import {
 	type VoiceNoiseSuppressionBackend,
 } from '@app/features/voice/utils/noise_suppression/NoiseSuppressionBackends';
 import {
+	resolveModeNoiseSuppressionBackend,
 	resolveNoiseSuppressionBackend,
 	resolveStereoCapture,
 } from '@app/features/voice/utils/noise_suppression/NoiseSuppressionSelection';
 import {resolveEffectiveDeviceId} from '@app/features/voice/utils/VoiceDeviceManager';
 
-export type VoiceProcessingMode = 'voice' | 'studio' | 'custom';
+export type VoiceProcessingMode = 'suppress' | 'voice' | 'studio' | 'custom';
 
 export interface VoiceProcessingSettingsLike {
 	voiceProcessingMode: VoiceProcessingMode;
@@ -32,16 +33,23 @@ export interface ResolvedVoiceProcessing {
 	stereoCapture: boolean;
 }
 
-export const DEFAULT_VOICE_PROCESSING_MODE: VoiceProcessingMode = 'voice';
+export const VOICE_PROCESSING_MODES: ReadonlyArray<VoiceProcessingMode> = ['suppress', 'voice', 'studio', 'custom'];
+
+export const DEFAULT_VOICE_PROCESSING_MODE: VoiceProcessingMode = 'suppress';
+
+export function usesVoiceStyleProcessing(mode: VoiceProcessingMode): boolean {
+	return mode === 'suppress' || mode === 'voice';
+}
 
 function resolveBaseVoiceProcessing(
 	settings: VoiceProcessingSettingsLike,
 	backend: VoiceNoiseSuppressionBackend,
 ): ResolvedVoiceProcessing {
-	const effectiveBackend =
-		settings.voiceProcessingMode === 'voice'
-			? NoiseSuppressionAvailability.resolveEffectiveBackend(resolveNoiseSuppressionBackend(null))
-			: backend;
+	const effectiveBackend = usesVoiceStyleProcessing(settings.voiceProcessingMode)
+		? NoiseSuppressionAvailability.resolveEffectiveBackend(
+				resolveModeNoiseSuppressionBackend(settings.voiceProcessingMode),
+			)
+		: backend;
 	const noiseSuppression = {
 		browserNoiseSuppression: getNoiseSuppressionBackendDescriptor(effectiveBackend).browserNoiseSuppression,
 		deepFilter: effectiveBackend === 'deep_filter',
@@ -67,6 +75,14 @@ function resolveBaseVoiceProcessing(
 				echoCancellation: settings.echoCancellation,
 				autoGainControl: settings.autoGainControl,
 				contentHint: '',
+			};
+		case 'suppress':
+			return {
+				...noiseSuppression,
+				mode: 'suppress',
+				echoCancellation: true,
+				autoGainControl: settings.autoGainControl,
+				contentHint: 'speech',
 			};
 		default:
 			return {

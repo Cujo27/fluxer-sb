@@ -34,9 +34,14 @@ import {
 	VOICE_INPUT_VOLUME_DESCRIPTOR,
 	VOICE_OUTPUT_DEVICE_DESCRIPTOR,
 	VOICE_OUTPUT_VOLUME_DESCRIPTOR,
+	VOICE_SUPPRESS_NOISE_PROFILE_DESCRIPTOR,
 	VOICE_UNDEAFEN_DESCRIPTOR,
 } from '@app/features/voice/utils/VoiceMessageDescriptors';
-import {getActiveVoiceProcessingMode, type VoiceProcessingMode} from '@app/features/voice/utils/VoiceProcessingProfile';
+import {
+	getActiveVoiceProcessingMode,
+	VOICE_PROCESSING_MODES,
+	type VoiceProcessingMode,
+} from '@app/features/voice/utils/VoiceProcessingProfile';
 import {
 	CUSTOM_DESCRIPTOR,
 	VIDEO_SETTINGS_DESCRIPTOR,
@@ -99,6 +104,7 @@ export const VoiceAudioSettingsBottomSheet: React.FC<VoiceAudioSettingsBottomShe
 			: i18n._(isDeafened ? VOICE_UNDEAFEN_DESCRIPTOR : VOICE_DEAFEN_DESCRIPTOR);
 		const processingMode = getActiveVoiceProcessingMode(voiceSettings);
 		const processingModeLabels: Record<VoiceProcessingMode, string> = {
+			suppress: i18n._(VOICE_SUPPRESS_NOISE_PROFILE_DESCRIPTOR),
 			voice: i18n._(VOICE_FOCUSED_VOICE_PROFILE_DESCRIPTOR),
 			studio: i18n._(VOICE_DIRECT_INPUT_PROFILE_DESCRIPTOR),
 			custom: i18n._(CUSTOM_DESCRIPTOR),
@@ -201,7 +207,7 @@ export const VoiceAudioSettingsBottomSheet: React.FC<VoiceAudioSettingsBottomShe
 			items: volumeItems,
 		});
 		const processingItems: Array<MenuSheetItem> = [];
-		for (const mode of ['voice', 'studio', 'custom'] as const) {
+		for (const mode of VOICE_PROCESSING_MODES) {
 			processingItems.push({
 				label: i18n._(INPUT_PROFILE_DESCRIPTOR, {processingModeLabel: processingModeLabels[mode]}),
 				selected: processingMode === mode,

@@ -111,6 +111,9 @@ function createDeepFilterBindings(module) {
 			const ptr = passUint8Array(modelBytes);
 			return wasm.df_create(ptr, vectorLength, attenLimDb) >>> 0;
 		},
+		setAttenLim(handle, attenLimDb) {
+			wasm.df_set_atten_lim(handle, attenLimDb);
+		},
 		frameLength(handle) {
 			return wasm.df_get_frame_length(handle) >>> 0;
 		},
@@ -188,7 +191,9 @@ class DeepFilterProcessor extends AudioWorkletProcessor {
 		this.outputRing.fill(0);
 		this.inputWrite = 0;
 		this.inputRead = 0;
-		this.outputWrite = 0;
+		// Pre-roll one frame of silence: 480-sample frames don't divide 128-sample render quanta, so without it the
+		// output ring underruns (an audible click) shortly after every start/flush.
+		this.outputWrite = this.frameLength;
 		this.outputRead = 0;
 		this.primed = false;
 		if (this.highPass) {
@@ -205,7 +210,22 @@ class DeepFilterProcessor extends AudioWorkletProcessor {
 			this.resetRings();
 			return;
 		}
+		if (message.type === 'tuning') {
+			this.applyTuning(message);
+			return;
+		}
 		if (message.type === 'dispose') this.dispose();
+	}
+
+	applyTuning({attenLimDb, inputGain, outputGain}) {
+		if (Number.isFinite(inputGain) && inputGain > 0) this.inputGain = inputGain;
+		if (Number.isFinite(outputGain) && outputGain > 0) this.outputGain = outputGain;
+		if (!Number.isFinite(attenLimDb) || !this.running || !this.bindings || !this.handle) return;
+		try {
+			this.bindings.setAttenLim(this.handle, attenLimDb);
+		} catch (error) {
+			this.fail(String(error?.message ?? error));
+		}
 	}
 
 	dispose() {

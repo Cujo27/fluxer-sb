@@ -29,6 +29,7 @@ import {
 	LATENCY_GRAPH_DESCRIPTOR,
 	MEASURING_DESCRIPTOR,
 	NETWORK_DESCRIPTOR,
+	NOISE_SUPPRESSION_ROW_DESCRIPTOR,
 	OUTGOING_CAPACITY_DESCRIPTOR,
 	PARTICIPANTS_DESCRIPTOR,
 	PUBLISHER_TRANSPORT_DESCRIPTOR,
@@ -41,6 +42,11 @@ import {
 	VIDEO_SEND_BANDWIDTH_DESCRIPTOR,
 } from '@app/features/voice/components/voice_connection_status/shared';
 import MediaEngine, {useMediaEngineVersion} from '@app/features/voice/engine/MediaEngineFacade';
+import {getNoiseSuppressionChoiceLabel} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionLabels';
+import {
+	readEffectiveNoiseSuppressionBackend,
+	readRequestedNoiseSuppressionBackend,
+} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionRuntime';
 import {formatDuration} from '@fluxer/date_utils/src/DateDuration';
 import type {
 	VoiceEngineV2LatencyDataPoint as LatencyDataPoint,
@@ -56,6 +62,11 @@ import {type ReactNode, useId, useState} from 'react';
 const VOICE_CONNECTION_DESCRIPTOR = msg({
 	message: 'Voice connection',
 	comment: 'Voice status popout title.',
+});
+const NOISE_SUPPRESSION_FALLBACK_DESCRIPTOR = msg({
+	message: '{effectiveLabel} (fallback from {requestedLabel})',
+	comment:
+		'Value in the voice connection status popout when the chosen noise suppression engine failed or is still loading. {effectiveLabel} is the engine in use, {requestedLabel} the one that was chosen.',
 });
 const ADVANCED_STATS_DESCRIPTOR = msg({
 	message: 'Advanced',
@@ -219,6 +230,16 @@ export const VoiceDetailsPopout = observer(({onClose, hideHeader = false}: Voice
 	const latencyHistory = MediaEngine.latencyHistory;
 	const voiceServerEndpoint = MediaEngine.voiceServerEndpoint;
 	const connectionId = MediaEngine.connectionId;
+	const requestedNoiseSuppression = readRequestedNoiseSuppressionBackend();
+	const effectiveNoiseSuppression = readEffectiveNoiseSuppressionBackend();
+	const effectiveNoiseSuppressionLabel = getNoiseSuppressionChoiceLabel(i18n, effectiveNoiseSuppression);
+	const noiseSuppressionValue =
+		requestedNoiseSuppression === effectiveNoiseSuppression
+			? effectiveNoiseSuppressionLabel
+			: i18n._(NOISE_SUPPRESSION_FALLBACK_DESCRIPTOR, {
+					effectiveLabel: effectiveNoiseSuppressionLabel,
+					requestedLabel: getNoiseSuppressionChoiceLabel(i18n, requestedNoiseSuppression),
+				});
 	const stats = MediaEngine.voiceStats;
 	const publisherTransport = MediaEngine.publisherTransport;
 	const subscriberTransport = MediaEngine.subscriberTransport;
@@ -414,6 +435,11 @@ export const VoiceDetailsPopout = observer(({onClose, hideHeader = false}: Voice
 								data-flx="voice.voice-connection-status.voice-details-popout.popout-stat-row"
 							/>
 						)}
+						<PopoutStatRow
+							label={i18n._(NOISE_SUPPRESSION_ROW_DESCRIPTOR)}
+							value={noiseSuppressionValue}
+							data-flx="voice.voice-connection-status.voice-details-popout.popout-stat-row.noise-suppression"
+						/>
 						<PopoutStatRow
 							label={i18n._(CURRENT_PING_DESCRIPTOR)}
 							value={latency !== null ? formatMilliseconds(latency, locale) : i18n._(MEASURING_DESCRIPTOR)}

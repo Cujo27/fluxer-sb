@@ -35,6 +35,7 @@ import {MicTestSection} from '@app/features/user/components/modals/tabs/componen
 import {SystemShortcutsPushToTalkAlert} from '@app/features/user/components/modals/tabs/components/SystemShortcutsSection';
 import {useMediaPermission} from '@app/features/user/components/modals/tabs/hooks/useMediaPermission';
 import {SystemShortcutRowHint} from '@app/features/user/components/modals/tabs/keybinds_tab/SystemShortcutRowHint';
+import {SuppressNoiseAdvancedSettings} from '@app/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings';
 import styles from '@app/features/user/components/modals/tabs/UserVoiceTab.module.css';
 import {getFormattingLocale} from '@app/features/user/utils/LocaleUtils';
 import {
@@ -77,8 +78,9 @@ import {
 	VOICE_NOISE_SUPPRESSION_DESCRIPTOR,
 	VOICE_OUTPUT_DEVICE_DESCRIPTOR,
 	VOICE_OUTPUT_VOLUME_DESCRIPTOR,
+	VOICE_SUPPRESS_NOISE_PROFILE_DESCRIPTOR,
 } from '@app/features/voice/utils/VoiceMessageDescriptors';
-import type {VoiceProcessingMode} from '@app/features/voice/utils/VoiceProcessingProfile';
+import {usesVoiceStyleProcessing, type VoiceProcessingMode} from '@app/features/voice/utils/VoiceProcessingProfile';
 import {VOICE_VOLUME_MAX_PERCENT} from '@app/features/voice/utils/VoiceVolumeUtils';
 import {msg, ph} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
@@ -90,8 +92,12 @@ const RELEASE_DELAY_DESCRIPTION_DESCRIPTOR = msg({
 	message: 'Keep transmitting briefly after release.',
 	comment: 'Description for push-to-talk release delay.',
 });
+const SUPPRESS_NOISE_DESCRIPTION_DESCRIPTOR = msg({
+	message: 'Recommended. Removes background noise like keyboards, fans and traffic.',
+	comment: 'Description for the suppress noise profile option in the voice tab.',
+});
 const FOCUSED_VOICE_DESCRIPTION_DESCRIPTOR = msg({
-	message: 'Recommended. Cleans up your mic for clear speech.',
+	message: 'Lighter cleanup for clear speech. Uses less CPU.',
 	comment: 'Description for the focused voice profile option in the voice tab.',
 });
 const DIRECT_INPUT_DESCRIPTION_DESCRIPTOR = msg({
@@ -269,6 +275,11 @@ export const VoiceTab: React.FC<VoiceTabProps> = observer(({voiceSettings}) => {
 	);
 	const resetSliderLabel = i18n._(RESET_SLIDER_TO_DEFAULT_VALUE_DESCRIPTOR);
 	const profileOptions: Array<RadioOption<VoiceProcessingMode>> = [
+		{
+			value: 'suppress',
+			name: i18n._(VOICE_SUPPRESS_NOISE_PROFILE_DESCRIPTOR),
+			desc: i18n._(SUPPRESS_NOISE_DESCRIPTION_DESCRIPTOR),
+		},
 		{
 			value: 'voice',
 			name: i18n._(VOICE_FOCUSED_VOICE_PROFILE_DESCRIPTOR),
@@ -690,7 +701,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = observer(({voiceSettings}) => {
 							aria-label={i18n._(SELECT_VOICE_PROCESSING_DESCRIPTOR)}
 							data-flx="user.voice-tab.radio-group.voice-processing-mode-change"
 						/>
-						{voiceProcessingMode === 'voice' && noiseSuppressionFallbackMessage && (
+						{usesVoiceStyleProcessing(voiceProcessingMode) && noiseSuppressionFallbackMessage && (
 							<p
 								className={styles.pttSettingDescription}
 								data-flx="user.user-voice-tab.voice-tab.ptt-setting-description"
@@ -698,10 +709,11 @@ export const VoiceTab: React.FC<VoiceTabProps> = observer(({voiceSettings}) => {
 								{noiseSuppressionFallbackMessage}
 							</p>
 						)}
-						{voiceProcessingMode === 'voice' && (
+						{usesVoiceStyleProcessing(voiceProcessingMode) && (
 							<div className={styles.profileSubSection} data-flx="user.voice-tab.profile-sub-section">
 								{renderPttControls()}
 								{renderAutoGainControlSwitch()}
+								{voiceProcessingMode === 'suppress' && <SuppressNoiseAdvancedSettings />}
 							</div>
 						)}
 						{voiceProcessingMode === 'studio' && stereoMicrophoneAvailable && (
@@ -711,7 +723,7 @@ export const VoiceTab: React.FC<VoiceTabProps> = observer(({voiceSettings}) => {
 						)}
 						{voiceProcessingMode === 'studio' && isPushToTalk && Keybind.hasPushToTalkKeybind() && (
 							<WarningAlert data-flx="user.voice-tab.warning-alert--2">
-								<Trans>Push-to-talk is ignored in direct input. Switch to focused voice or custom to use it.</Trans>
+								<Trans>Push-to-talk is ignored in direct input. Switch to another profile to use it.</Trans>
 							</WarningAlert>
 						)}
 						{voiceProcessingMode === 'custom' && renderCustomProfile()}

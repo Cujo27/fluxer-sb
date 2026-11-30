@@ -13,6 +13,10 @@ const AUDIO_PROCESSING_DIRECT_INPUT_RAW_DESCRIPTOR = msg({
 	message: 'Audio processing (direct input, raw)',
 	comment: 'Tooltip in the voice status popout. Describes the studio / direct-input mic processing profile.',
 });
+const AUDIO_PROCESSING_SUPPRESS_NOISE_DESCRIPTOR = msg({
+	message: 'Audio processing (suppress noise)',
+	comment: 'Tooltip in the voice status popout. Describes the suppress-noise mic processing profile.',
+});
 const AUDIO_PROCESSING_FOCUSED_VOICE_DESCRIPTOR = msg({
 	message: 'Audio processing (focused voice)',
 	comment: 'Tooltip in the voice status popout. Describes the focused-voice mic processing profile.',
@@ -34,6 +38,11 @@ const AUDIO_PROCESSING_CUSTOM_NO_SUPPRESSION_DESCRIPTOR = msg({
 export const LATENCY_GRAPH_DESCRIPTOR = msg({
 	message: 'Latency graph',
 	comment: 'Aria label for the latency graph chart in the voice connection status popout.',
+});
+export const NOISE_SUPPRESSION_ROW_DESCRIPTOR = msg({
+	message: 'Noise suppression:',
+	comment:
+		'Field label in the voice connection status popout. Shows the noise suppression engine currently processing the mic.',
 });
 export const DEVICE_DESCRIPTOR = msg({
 	message: 'Device:',
@@ -198,6 +207,7 @@ export function getAudioProcessingTooltip(
 	backend: VoiceNoiseSuppressionBackend,
 ): string {
 	if (mode === 'studio') return i18n._(AUDIO_PROCESSING_DIRECT_INPUT_RAW_DESCRIPTOR);
+	if (mode === 'suppress') return i18n._(AUDIO_PROCESSING_SUPPRESS_NOISE_DESCRIPTOR);
 	if (mode === 'voice') return i18n._(AUDIO_PROCESSING_FOCUSED_VOICE_DESCRIPTOR);
 	if (ENHANCED_NOISE_SUPPRESSION_BACKENDS.has(backend)) return i18n._(AUDIO_PROCESSING_CUSTOM_ENHANCED_DESCRIPTOR);
 	if (backend === 'none') return i18n._(AUDIO_PROCESSING_CUSTOM_NO_SUPPRESSION_DESCRIPTOR);
@@ -205,5 +215,5 @@ export function getAudioProcessingTooltip(
 }
 
 export function isAudioProcessingActive(mode: VoiceProcessingMode, backend: VoiceNoiseSuppressionBackend): boolean {
-	return mode === 'voice' || (mode === 'custom' && backend !== 'none');
+	return mode === 'suppress' || mode === 'voice' || (mode === 'custom' && backend !== 'none');
 }

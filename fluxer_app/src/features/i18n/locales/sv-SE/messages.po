@@ -61,6 +61,11 @@ msgstr "[Ursprungligt meddelande raderat]"
 msgid "{0, plural, one {# member} other {# members}}"
 msgstr "{0, plural, one {# medlem} other {# medlemmar}}"
 
+#. placeholder {0}: sounds.length
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+msgid "{0} of {maxSounds} sound slots used"
+msgstr "{0} of {maxSounds} sound slots used"
+
 #. Screen reader announcement in the composer when two people are typing. {a} and {b} are their display names.
 #: src/features/typing/rolling/RollingTypingText.tsx
 msgid "{a} and {b} are typing..."
@@ -127,6 +132,10 @@ msgstr "{actor} lade till boten {target} som en tillfällig medlem"
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
 msgid "{actor} added the emoji {emoji}"
 msgstr "{actor} lade till emojin {emoji}"
+
+#: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
+msgid "{actor} added the sound {name}"
+msgstr ""
 
 #. Activity log summary for a sticker that was uploaded or copied to the community. {actor} is the member who added it, shown as a clickable user chip, or the word System. {name} is the sticker name, shown in bold. The app adds the bold, so do not add ** or <b>.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
@@ -417,6 +426,10 @@ msgstr "{actor} raderade mediekanalen {channel}"
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogRoleMessages.ts
 msgid "{actor} deleted the role {role}"
 msgstr "{actor} raderade rollen {role}"
+
+#: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
+msgid "{actor} deleted the sound {name}"
+msgstr ""
 
 #. Activity log summary for a sticker that was deleted from the community. {actor} is the member who deleted it, shown as a clickable user chip, or the word System. {name} is the name of the deleted sticker, shown in bold. The app adds the bold, so do not add ** or <b>.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
@@ -887,6 +900,10 @@ msgstr "{actor} uppdaterade rollen {role}"
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogMemberMessages.ts
 msgid "{actor} updated the roles of {target}"
 msgstr "{actor} uppdaterade rollerna för {target}"
+
+#: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
+msgid "{actor} updated the sound {name}"
+msgstr ""
 
 #. Activity log summary for a sticker that was edited. The changes are listed as detail lines below it. {actor} is the member who edited it, shown as a clickable user chip, or the word System. {name} is the sticker name, shown in bold. The app adds the bold, so do not add ** or <b>.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
@@ -1578,6 +1595,11 @@ msgstr "{durationQuantity, plural, one {# vecka} other {# veckor}} av {premiumPr
 #: src/features/gift/utils/GiftUtils.ts
 msgid "{durationQuantity, plural, one {# year} other {# years}} of {premiumProductName}"
 msgstr "{durationQuantity, plural, one {# år} other {# år}} av {premiumProductName}"
+
+#. Value in the voice connection status popout when the chosen noise suppression engine failed or is still loading. {effectiveLabel} is the engine in use, {requestedLabel} the one that was chosen.
+#: src/features/voice/components/voice_connection_status/VoiceDetailsPopout.tsx
+msgid "{effectiveLabel} (fallback from {requestedLabel})"
+msgstr ""
 
 #. Accessible label for the avatar status badge; placeholder is the localized status name.
 #: src/features/app/components/shared/GroupDMAvatar.tsx
@@ -3912,6 +3934,10 @@ msgstr "Lägg till lokala filer"
 msgid "Add members or roles"
 msgstr "Lägg till medlemmar eller roller"
 
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+msgid "Add MP3, OGG, or WAV sounds for voice channels. Clips can be up to {maxDurationSeconds} seconds and {sizeLimit} after trimming."
+msgstr "Add MP3, OGG, or WAV sounds for voice channels. Clips can be up to {maxDurationSeconds} seconds and {sizeLimit} after trimming."
+
 #. Switch in the Operators' wall settings, off by default. When on, the name on the Operators' wall goes into The Operators list for the year, which Fluxer publishes once a year. Operators are the people who have an Operator Pass, keep the word Operators in English.
 #: src/features/user/components/modals/tabs/operator_pass_tab/OperatorPassWallSettings.tsx
 msgid "Add my name to the yearly Operators list"
@@ -3986,6 +4012,10 @@ msgstr "Lägg till sökmotor"
 #: src/features/theme_settings/components/QuickCssFiles.tsx
 msgid "Add some CSS before sharing."
 msgstr "Lägg till lite CSS innan du delar."
+
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Add sound"
+msgstr ""
 
 #. Action that opens the add-sticker modal.
 #: src/features/expressions/components/modals/AddGuildStickerModal.tsx
@@ -4173,6 +4203,10 @@ msgstr "Justera brusreducering, ekoeliminering och förstärkning själv."
 msgid "Adjust playback speed in <0>Accessibility</0>."
 msgstr "Justera uppspelningshastigheten under <0>Tillgänglighet</0>."
 
+#: src/features/user/components/settings_utils/section_registry/VoiceVideoSections.ts
+msgid "Adjust soundboard playback volume."
+msgstr ""
+
 #. Settings section description. One-line summary of what the settings section controls.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Adjust the application's zoom level."
@@ -4199,10 +4233,12 @@ msgid "Admins paused invites. You can't join right now."
 msgstr "Administratörerna har pausat inbjudningar. Du kan inte gå med just nu."
 
 #. Collapsed-by-default group at the end of the community overview tab holding less common settings.
+#. Disclosure button in the voice settings that reveals advanced noise suppression tuning.
 #. Disclosure button label in the voice connection status popout. Reveals technical bandwidth and network stats.
 #. User settings tab for power-user and experimental application preferences.
 #: src/features/channel/components/modals/channel_tabs/ChannelOverviewTab.tsx
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/index.tsx
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
 #: src/features/voice/components/voice_connection_status/VoiceDetailsPopout.tsx
 msgid "Advanced"
@@ -4398,6 +4434,10 @@ msgstr "Alla språk"
 #: src/features/user/components/modals/tabs/accessibility_tab/VisualTab.tsx
 msgid "All messages"
 msgstr "Alla meddelanden"
+
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "All sounds"
+msgstr ""
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/IndicatorsTab.tsx
 msgid "All status types"
@@ -4653,6 +4693,14 @@ msgstr "Tillåter media som flaggats som känsligt i den här gruppen. Alla i gr
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "Allows members to create posts in this channel."
 msgstr "Tillåter medlemmar att skapa inlägg i den här kanalen."
+
+#: src/features/permissions/utils/PermissionLabelDescriptors.ts
+msgid "Allows members to play soundboard sounds from other communities."
+msgstr ""
+
+#: src/features/permissions/utils/PermissionLabelDescriptors.ts
+msgid "Allows members to play soundboard sounds in voice channels."
+msgstr ""
 
 #. Description of the Manage threads permission.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -5749,6 +5797,11 @@ msgstr "Ljudbehandling (direkt inmatning, rådata)"
 #: src/features/voice/components/voice_connection_status/shared.ts
 msgid "Audio processing (focused voice)"
 msgstr "Ljudbehandling (fokuserat röstläge)"
+
+#. Tooltip in the voice status popout. Describes the suppress-noise mic processing profile.
+#: src/features/voice/components/voice_connection_status/shared.ts
+msgid "Audio processing (suppress noise)"
+msgstr ""
 
 #. Aria label on the playback progress slider in the inline audio attachment player.
 #: src/features/voice/components/media_player/components/InlineAudioPlayer.tsx
@@ -7366,6 +7419,7 @@ msgstr "Kan inte ladda upp filer här"
 #: src/features/user/components/modals/PasswordChangeModal.tsx
 #: src/features/user/components/modals/tabs/AuthorizedAppsTab.tsx
 #: src/features/voice/components/modals/CameraPreviewModal.tsx
+#: src/features/voice/components/SoundboardSoundModal.tsx
 msgid "Cancel"
 msgstr "Avbryt"
 
@@ -7997,6 +8051,10 @@ msgstr "Ändrade rollens färg från {oldColor} till {newColor}"
 msgid "Changed the role icon from {oldEmoji} to {newEmoji}"
 msgstr "Ändrade rollikonen från {oldEmoji} till {newEmoji}"
 
+#: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
+msgid "Changed the sound volume from {oldVolume}% to {newVolume}%"
+msgstr ""
+
 #. Activity log detail line under a community settings update, shown when the system channel, where the app posts messages such as member joins, was moved to another channel. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person. {oldChannel} is the previous system channel and {newChannel} is the new system channel, both shown as channel chips.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
 msgid "Changed the system channel from {oldChannel} to {newChannel}"
@@ -8525,6 +8583,10 @@ msgstr "Välj ett abonnemang eller presentalternativ"
 msgid "Choose a supported audio file and try again."
 msgstr "Välj en ljudfil som stöds och försök igen."
 
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Choose a supported MP3, OGG, or WAV audio file. Renamed files and other media formats are not supported."
+msgstr ""
+
 #. Empty-state title in the screen-share picker apps tab on Linux/Wayland.
 #: src/features/voice/components/modals/screen_share_picker_modal/useNativePickerCopy.ts
 msgid "Choose a window in your system picker"
@@ -8555,6 +8617,14 @@ msgstr "Välj ett konto…"
 msgid "Choose an action."
 msgstr "Välj en åtgärd."
 
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Choose an audio file"
+msgstr ""
+
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Choose an audio file under 25 MiB."
+msgstr ""
+
 #. Button or menu action label in the custom status bottom sheet. Keep it concise.
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Choose an emoji"
@@ -8564,6 +8634,10 @@ msgstr "Välj en emoji"
 #: src/features/app/components/setup/SetupBrandingAssetField.tsx
 msgid "Choose an image or drop one here"
 msgstr "Välj en bild eller släpp en här"
+
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Choose an MP3, OGG, or WAV clip up to {maxDurationSeconds} seconds and {sizeLimit} after trimming."
+msgstr "Choose an MP3, OGG, or WAV clip up to {maxDurationSeconds} seconds and {sizeLimit} after trimming."
 
 #. Button or menu action label in the selections tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.tsx
@@ -8633,6 +8707,10 @@ msgstr "Välj en av metoderna nedan för att bevisa domänägarskap. Du behöver
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCheckoutActions.tsx
 msgid "Choose payment method"
 msgstr "Välj betalningsmetod"
+
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Choose related emoji"
+msgstr ""
 
 #. Modal title for the screen-share picker when starting a new screen share.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
@@ -9162,6 +9240,10 @@ msgstr "Stäng medievisaren"
 #: src/features/messaging/components/modals/media_modal/shared.ts
 msgid "Close modal"
 msgstr "Stäng dialogrutan"
+
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Close soundboard"
+msgstr ""
 
 #. Body of the close confirmation alert for a group DM. Reassures that the DM can be reopened.
 #: src/features/channel/components/direct_message/useDMListItemHandlers.tsx
@@ -10480,6 +10562,10 @@ msgstr "Styr hur Aktiva nu visas i appen."
 msgid "Control how HDR images are displayed on HDR-capable monitors."
 msgstr "Styr hur HDR-bilder visas på skärmar med HDR-stöd."
 
+#: src/features/voice/components/SoundboardVolumeSettings.tsx
+msgid "Control how loud soundboard sounds play for you. Set to 0% to mute all soundboard sounds."
+msgstr ""
+
 #. Settings section description. One-line summary of what the settings section controls.
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
 msgid "Control how mature or sensitive media is filtered in different contexts."
@@ -10964,10 +11050,18 @@ msgstr "Kunde inte skapa ett återställningskit"
 msgid "Could not decode this audio file."
 msgstr "Det gick inte att avkoda den här ljudfilen."
 
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+msgid "Could not delete sound. Try again."
+msgstr ""
+
 #. Error title shown when fetching the download link for a finished data export fails.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/DataExportTab.tsx
 msgid "Could not download your data export"
 msgstr "Kunde inte ladda ner din dataexport"
+
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+msgid "Could not load sounds. Reopen settings to try again."
+msgstr ""
 
 #. Error shown when the setup wizard fails to load the instance configuration.
 #: src/features/app/components/setup/SelfHostedSetupWizardGate.tsx
@@ -10978,6 +11072,27 @@ msgstr "Det gick inte att läsa in instanskonfigurationen. Försök att ladda om
 #: src/features/auth/flow/AuthRuntimeTargetBoundary.tsx
 msgid "Could not load this page"
 msgstr "Kunde inte läsa in den här sidan"
+
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Could not play sound. Check your voice permissions or wait a moment before trying again."
+msgstr ""
+
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+msgid "Could not preview sound."
+msgstr ""
+
+#: src/features/voice/components/SoundboardPicker.tsx
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Could not preview this sound."
+msgstr ""
+
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Could not read this audio file."
+msgstr ""
+
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Could not save sound. Check your permissions and available sound slots, then try again."
+msgstr ""
 
 #. Body of the modal shown when a screen share attempt fails. Advises the user to try sharing the full screen.
 #: src/features/voice/components/alerts/ScreenShareFailedModal.tsx
@@ -11851,10 +11966,10 @@ msgstr "Formulär för att skapa community"
 msgid "Create DM"
 msgstr "Skapa DM"
 
-#. Permission name: allows uploading custom emoji and stickers.
+#. Permission name: allows uploading custom emoji, stickers, and soundboard sounds.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "Create emoji & stickers"
-msgstr "Skapa emojier och klistermärken"
+msgid "Create Expressions"
+msgstr ""
 
 #. Accessible label for the create-favorite-category form.
 #: src/features/expressions/components/modals/CreateFavoriteCategoryModal.tsx
@@ -12937,6 +13052,11 @@ msgstr "Delete"
 msgid "Delete :{emojiName}:? Can't be undone."
 msgstr "Vill du radera :{emojiName}:? Det går inte att ångra."
 
+#. placeholder {0}: sound.name
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+msgid "Delete “{0}”? This cannot be undone."
+msgstr "Delete “{0}”? This cannot be undone."
+
 #. Body of the destructive delete confirmation alert in the saved media picker. memeName is the user-chosen name. Keep quotation marks.
 #: src/features/channel/components/pickers/memes/DeleteMemeConfirmation.tsx
 msgid "Delete \"{memeName}\"? Can't be undone."
@@ -12946,6 +13066,11 @@ msgstr "Vill du radera ”{memeName}”? Det går inte att ångra."
 #: src/features/emoji/components/stickers/StickerGridItem.tsx
 msgid "Delete \"{stickerName}\"? Can't be undone."
 msgstr "Vill du radera ”{stickerName}”? Det går inte att ångra."
+
+#. placeholder {0}: sound.name
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+msgid "Delete {0}"
+msgstr "Delete {0}"
 
 #. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
 #. Confirm dialog body before deleting a channel.
@@ -13124,6 +13249,10 @@ msgstr "Radera roll"
 #: src/features/channel/components/pickers/memes/DeleteMemeConfirmation.tsx
 msgid "Delete saved media"
 msgstr "Radera sparat medieobjekt"
+
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+msgid "Delete sound"
+msgstr ""
 
 #. Destructive action that deletes the selected sticker.
 #: src/features/emoji/components/stickers/StickerGridItem.tsx
@@ -14498,10 +14627,10 @@ msgstr "Dra medlemmar från den här röstkanalen till kanaler de har åtkomst t
 msgid "Drag roles to customize the order they appear in the member list."
 msgstr "Dra roller för att anpassa ordningen de visas i medlemslistan."
 
-#. Help text in the entrance sound trimmer modal explaining how the selection works.
+#. placeholder {0}: formatSeconds(maxDurationSeconds)
 #: src/features/voice/components/EntranceSoundTrimmerModal.tsx
-msgid "Drag the handles to choose up to 5.2 seconds of audio. The selected region is what gets uploaded."
-msgstr "Dra i handtagen för att välja upp till 5,2 sekunder ljud. Det valda området är det som laddas upp."
+msgid "Drag the handles to choose up to {0} seconds of audio. The selected region is what gets uploaded."
+msgstr ""
 
 #. Help text shown after recording while reviewing/trimming a voice message on desktop.
 #: src/features/voice/components/VoiceMessageComposerModal.tsx
@@ -14708,6 +14837,11 @@ msgstr "Redigera"
 msgid "Edit \"{0}\""
 msgstr "Redigera ”{0}”"
 
+#. placeholder {0}: sound.name
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+msgid "Edit {0}"
+msgstr "Edit {0}"
+
 #. Button or menu action label in the search engines tab. Keep it concise. Preserve {engineName}; it is inserted by code.
 #: src/features/user/components/modals/tabs/chat_settings_tab/SearchEnginesTab.tsx
 msgid "Edit {engineName}"
@@ -14844,10 +14978,10 @@ msgstr "Redigera bredvid appen"
 msgid "Edit note"
 msgstr "Redigera anteckning"
 
-#. Permission description in the role/permission editor for the Manage Emoji & Stickers permission. Lets the member moderate expressions uploaded by anyone in the community.
+#. Permission description for Manage Expressions. Lets the member moderate emoji, stickers, and soundboard sounds uploaded by anyone in the community.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "Edit or delete emoji and stickers created by other members."
-msgstr "Redigera eller radera emojier och klistermärken som andra medlemmar har skapat."
+msgid "Edit or delete emoji, stickers, and soundboard sounds created by other members."
+msgstr ""
 
 #. Permission description in the channel-scoped permissions editor for the Manage Permissions permission. "Overwrites" are per-channel permission overrides.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -14895,6 +15029,10 @@ msgstr "Formulär för att redigera sparat medieobjekt"
 #: src/features/user/components/modals/tabs/chat_settings_tab/AddCustomSearchEngineModal.tsx
 msgid "Edit search engine"
 msgstr "Redigera sökmotor"
+
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Edit sound"
+msgstr ""
 
 #. Action that opens the edit-sticker modal.
 #: src/features/expressions/components/modals/EditGuildStickerModal.tsx
@@ -16732,6 +16870,11 @@ msgstr "Det gick inte att ladda upp emojier. Försök igen."
 msgid "Favicon"
 msgstr "Favicon"
 
+#. placeholder {0}: sound.name
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Favorite {0}"
+msgstr "Favorite {0}"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Favorite animation"
@@ -16799,6 +16942,7 @@ msgstr "Favoritmarkerade"
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
+#: src/features/voice/components/SoundboardPicker.tsx
 msgid "Favorites"
 msgstr "Favoriter"
 
@@ -17187,6 +17331,10 @@ msgstr "Fluxer hittade ingen säkerhetsnyckel på den här datorn. Anslut din s�
 #: src/features/premium/utils/PremiumMessageDescriptors.ts
 msgid "Fluxer Labs"
 msgstr "Fluxer Labs"
+
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Fluxer sounds"
+msgstr ""
 
 #. Status shown when browser sign-in status polling gives up after repeated failures.
 #: src/features/auth/flow/auth_login_core/AuthLoginBrowserStep.tsx
@@ -19272,6 +19420,21 @@ msgstr "Hur länge medlemmen är bannlyst."
 msgid "How long they stay timed out."
 msgstr "Hur länge medlemmens timeout varar."
 
+#. Description for the input gain slider. Written for non-technical users.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "How loud your microphone is before noise is removed. Raise it if a quiet voice gets removed along with the noise. Lower it if a loud mic makes your voice sound distorted."
+msgstr ""
+
+#. Description for the output gain slider. Written for non-technical users.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "How loud your voice is after noise is removed. Change this if others say you sound too quiet or too loud. Your normal input volume slider works too."
+msgstr ""
+
+#. Description for the suppression strength slider. Written for non-technical users.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "How much background noise gets removed. Higher removes more noise, like keyboards, fans or traffic. If your voice sounds robotic, muffled or cuts out, try lowering it."
+msgstr ""
+
 #. Description for the /ban delete_messages option.
 #: src/features/devtools/hooks/useCommands.ts
 msgid "How much of the member's recent message history to delete."
@@ -20162,6 +20325,11 @@ msgstr "Ingång och utgång"
 msgid "Input device"
 msgstr "Ingångsenhet"
 
+#. Slider label in the advanced noise suppression settings. Level fed into the noise filter.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "Input gain"
+msgstr ""
+
 #. Read-only microphone input level shown in the voice device menu.
 #: src/features/voice/components/VoiceSettingsMenus.tsx
 msgid "Input level"
@@ -20857,6 +21025,10 @@ msgstr "Gå med i videosamtal"
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Join voice"
 msgstr "Gå med i röstkanal"
+
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Join voice and enable soundboard permissions to play sounds."
+msgstr ""
 
 #. Tooltip on the channel header voice call button when an ongoing voice call exists that the user can join.
 #: src/features/channel/components/channel_header_components/CallButtons.tsx
@@ -21634,6 +21806,11 @@ msgstr "Ljus hudton"
 msgid "Light theme"
 msgstr "Ljust tema"
 
+#. Description for the focused voice profile option in the voice tab.
+#: src/features/user/components/modals/tabs/UserVoiceTab.tsx
+msgid "Lighter cleanup for clear speech. Uses less CPU."
+msgstr ""
+
 #. Short label in the buttons tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 msgid "Liked."
@@ -21944,6 +22121,11 @@ msgstr "Läser in push-prenumerationer…"
 msgid "Loading reactions"
 msgstr "Läser in reaktioner"
 
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Loading sounds…"
+msgstr ""
+
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 msgid "Loading states"
 msgstr "Inläsningslägen"
@@ -22242,10 +22424,10 @@ msgstr "Hantera communityfunktioner"
 msgid "Manage devices"
 msgstr "Hantera enheter"
 
-#. Permission name: allows editing or deleting custom emoji and stickers.
+#. Permission name: allows editing or deleting custom emoji, stickers, and soundboard sounds.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "Manage emoji & stickers"
-msgstr "Hantera emojier och klistermärken"
+msgid "Manage Expressions"
+msgstr ""
 
 #: src/features/channel/components/modals/channel_tabs/ChannelWebhooksTab.tsx
 msgid "Manage incoming webhooks that can post messages into this channel."
@@ -23006,7 +23188,6 @@ msgstr "Meddelande"
 #: src/features/ui/action_menu/items/voice_participant_menu_data/shared.ts
 #: src/features/user/components/modals/UserProfileMobileSheet.tsx
 #: src/features/user/components/modals/UserProfileModal.tsx
-#: src/features/user/components/popouts/UserProfilePopout.tsx
 #: src/features/user/components/profile/ProfilePreview.tsx
 msgctxt "message-action"
 msgid "Message"
@@ -23670,6 +23851,11 @@ msgstr "Fler än {limit} element matchar"
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Morning time"
 msgstr "Morgontid"
+
+#. Intro text inside the advanced noise suppression settings. Written for non-technical users.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "Most people never need to change these. If your voice sounds fine, leave them as they are. You can always reset them."
+msgstr ""
 
 #. Sort mode option label in the mobile search sort sheet. Sort by relevance score.
 #: src/features/channel/components/channel_search_results/ChannelSearchResultsShared.tsx
@@ -25206,6 +25392,14 @@ msgstr "Ingen server är vald för den här begäran."
 msgid "No settings found"
 msgstr "Inga inställningar hittades"
 
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "No sounds found."
+msgstr ""
+
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+msgid "No sounds yet. Upload a sound to get started."
+msgstr ""
+
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthScopesStep.tsx
 msgid "No specific scopes requested."
 msgstr "Inga specifika behörighetsomfång har begärts."
@@ -25367,6 +25561,11 @@ msgstr "Brusgrind"
 #: src/features/voice/utils/VoiceMessageDescriptors.ts
 msgid "Noise suppression"
 msgstr "Brusreducering"
+
+#. Field label in the voice connection status popout. Shows the noise suppression engine currently processing the mic.
+#: src/features/voice/components/voice_connection_status/shared.ts
+msgid "Noise suppression:"
+msgstr ""
 
 #. Section heading for static emoji in community emoji settings.
 #: src/features/guild/components/modals/guild_tabs/GuildEmojiTab.tsx
@@ -26571,6 +26770,10 @@ msgstr "Öppna inställningar"
 msgid "Open software center"
 msgstr "Öppna programcenter"
 
+#: src/features/voice/components/SoundboardButton.tsx
+msgid "Open soundboard"
+msgstr ""
+
 #. Action that opens the sticker URL in an external browser.
 #: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
 msgid "Open sticker in browser"
@@ -27013,6 +27216,11 @@ msgstr "Utgång"
 #: src/features/voice/utils/VoiceMessageDescriptors.ts
 msgid "Output device"
 msgstr "Utgångsenhet"
+
+#. Slider label in the advanced noise suppression settings. Level coming out of the noise filter.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "Output gain"
+msgstr ""
 
 #. Voice control dropdown label or menu item for speaker/output settings.
 #: src/features/voice/utils/VoiceMessageDescriptors.ts
@@ -28040,6 +28248,11 @@ msgstr "Plattformsadministratör"
 msgid "Play"
 msgstr "Spela upp"
 
+#. placeholder {0}: sound.name
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Play {0}"
+msgstr "Play {0}"
+
 #. Short label in the animation tab. Keep it concise.
 #: src/features/user/components/modals/tabs/accessibility_tab/AnimationTab.tsx
 msgid "Play animated emojis"
@@ -28095,6 +28308,10 @@ msgstr "Uppspelningshastighet"
 #: src/features/voice/components/media_player/components/MediaPlaybackRate.tsx
 msgid "Playback speed: {formattedRate}"
 msgstr "Uppspelningshastighet: {formattedRate}"
+
+#: src/features/voice/components/SoundboardEffectBubble.tsx
+msgid "Playing a soundboard sound"
+msgstr ""
 
 #. Description shown when an animation setting overrides reduced motion.
 #: src/features/user/components/modals/tabs/accessibility_tab/AnimationTab.tsx
@@ -28417,6 +28634,7 @@ msgstr "Hindrar medlemmar från att skicka meddelanden, reagera och delta i rös
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildInviteSplashSettingsField.tsx
 #: src/features/user/components/modals/tabs/EmbedDebuggerTab.tsx
+#: src/features/voice/components/SoundboardSoundModal.tsx
 msgid "Preview"
 msgstr "Förhandsgranska"
 
@@ -28425,6 +28643,12 @@ msgstr "Förhandsgranska"
 msgctxt "invite-preview-button"
 msgid "Preview"
 msgstr "Förhandsvisa"
+
+#. placeholder {0}: sound.name
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Preview {0}"
+msgstr "Preview {0}"
 
 #. Accessible label for a community card in Explore, which opens a preview of the community. {communityName} is the public community name.
 #: src/features/discovery/discovery/DiscoveryGuildCard.tsx
@@ -29008,8 +29232,8 @@ msgid "Push-to-talk has no system-wide key yet. To set one, open your desktop's 
 msgstr "Tryck för att prata har ingen systemövergripande tangent än. Öppna inställningarna för kortkommandon i din skrivbordsmiljö för att ställa in en."
 
 #: src/features/user/components/modals/tabs/UserVoiceTab.tsx
-msgid "Push-to-talk is ignored in direct input. Switch to focused voice or custom to use it."
-msgstr "Tryck för att prata ignoreras vid direktinmatning. Växla till fokuserat röstläge eller anpassat läge för att använda funktionen."
+msgid "Push-to-talk is ignored in direct input. Switch to another profile to use it."
+msgstr ""
 
 #. Tooltip on the mic button in the voice control bar when push-to-talk is enabled. {pushToTalkHint} is the formatted shortcut key combo.
 #: src/features/voice/components/VoiceControlBar.tsx
@@ -29375,10 +29599,10 @@ msgstr "Mottagarna kommer att skickas till {0} <0>{1}</0>"
 msgid "Recommended"
 msgstr "Rekommenderas"
 
-#. Description for the focused voice profile option in the voice tab.
+#. Description for the suppress noise profile option in the voice tab.
 #: src/features/user/components/modals/tabs/UserVoiceTab.tsx
-msgid "Recommended. Cleans up your mic for clear speech."
-msgstr "Rekommenderas. Rensar mikrofonsignalen för tydligt tal."
+msgid "Recommended. Removes background noise like keyboards, fans and traffic."
+msgstr ""
 
 #. Primary button on the voice-session-restore nagbar. Rejoins the previous voice channel or active call.
 #: src/features/app/components/layout/app_layout/nagbars/VoiceSessionRestoreNagbar.tsx
@@ -29682,6 +29906,10 @@ msgstr "Avvisa"
 msgid "Rejected"
 msgstr "Avvisad"
 
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Related emoji"
+msgstr ""
+
 #. Short label in the markdown tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/MarkdownTab.tsx
 msgid "Relative"
@@ -29786,6 +30014,7 @@ msgstr "Kom ihåg fönsterstorlek och position"
 #: src/features/ui/action_menu/UserContextMenu.tsx
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
+#: src/features/voice/components/SoundboardSoundModal.tsx
 #: src/features/webhook/components/WebhookListItem.tsx
 msgid "Remove"
 msgstr "Ta bort"
@@ -29794,6 +30023,11 @@ msgstr "Ta bort"
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "Remove \"{word}\" from dictionary"
 msgstr "Ta bort ”{word}” från ordlistan"
+
+#. placeholder {0}: sound.name
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Remove {0} from favorites"
+msgstr "Remove {0} from favorites"
 
 #. ARIA label for removing a selected friend from a recipient picker. {displayName} is the friend name.
 #: src/features/app/components/shared/FriendSelector.tsx
@@ -30244,6 +30478,11 @@ msgstr "Tog bort den anpassade URL:en {code}"
 msgid "Removed timeout from {targetUserTag}"
 msgstr "Tog bort timeouten för {targetUserTag}"
 
+#. Description for the suppress-noise option in the voice processing settings radio group.
+#: src/features/voice/components/voice_connection_status/AudioProcessingModal.tsx
+msgid "Removes background noise like keyboards and fans."
+msgstr ""
+
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthPermissionsStep.tsx
 msgid "Removing permissions could limit the bot's features."
 msgstr "Om du tar bort behörigheter kan det begränsa botens funktioner."
@@ -30285,6 +30524,10 @@ msgstr "Byt namn på emoji"
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
 msgid "Rename passkey {passkeyName}"
 msgstr "Byt namn på lösennyckeln {passkeyName}"
+
+#: src/features/guild/utils/guild_tabs/audit_log/AuditLogExpressionMessageMessages.ts
+msgid "Renamed {oldName} to {newName}"
+msgstr ""
 
 #. Activity log detail line under a community settings update, shown when the community name changed. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person. {oldName} is the previous community name and {newName} is the new community name, both shown in bold. The app adds the bold, so do not add ** or <b>.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
@@ -30817,8 +31060,10 @@ msgstr "Återställ till standard"
 msgid "Reset to default volume"
 msgstr "Återställ till standardvolym"
 
+#. Button that restores all advanced noise suppression settings to their defaults.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/modals/tabs/keybinds_tab/CustomKeybindsList.tsx
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Reset to defaults"
 msgstr "Återställ standardinställningar"
@@ -31047,6 +31292,11 @@ msgstr "Startar om för att slutföra uppdateringen…"
 #: src/features/auth/components/pages/EmailRevertPage.tsx
 msgid "Restore account"
 msgstr "Återställ konto"
+
+#. Tooltip for the reset-to-defaults button in the advanced noise suppression settings.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "Restore the recommended settings."
+msgstr ""
 
 #. Short label in the app layout native titlebar.
 #: src/features/app/components/layout/NativeWindowControls.tsx
@@ -31588,6 +31838,7 @@ msgstr "Spara banner"
 #. Primary button in the privacy setup modal after the user picks a different setting.
 #: src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.tsx
 #: src/features/user/components/modals/PrivacySetupModal.tsx
+#: src/features/voice/components/SoundboardSoundModal.tsx
 msgid "Save changes"
 msgstr "Spara ändringar"
 
@@ -32198,6 +32449,11 @@ msgstr "Sök inställningar"
 msgid "Search settings…"
 msgstr "Sök inställningar…"
 
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Search sounds"
+msgstr ""
+
 #. Button or menu action label in the guild stickers tab. Keep it concise.
 #: src/features/guild/components/modals/guild_tabs/GuildStickersTab.tsx
 msgid "Search stickers"
@@ -32604,7 +32860,7 @@ msgid "Selection: {0}"
 msgstr "Val: {0}"
 
 #. placeholder {0}: formatSeconds(selectionDuration)
-#. placeholder {1}: formatSeconds(MAX_DURATION_SECONDS)
+#. placeholder {1}: formatSeconds(maxDurationSeconds)
 #: src/features/voice/components/EntranceSoundTrimmerModal.tsx
 msgid "Selection: {0} (max {1})"
 msgstr "Val: {0} (max {1})"
@@ -34912,6 +35168,10 @@ msgstr "Vissa emojier kunde inte läggas till"
 msgid "Some files you're trying to upload exceed the maximum size limit of {maxSizeFormatted} per file."
 msgstr "Vissa filer du försöker ladda upp överskrider den maximala storleksgränsen på {maxSizeFormatted} per fil."
 
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Some sounds could not load. Reopen the soundboard to try again."
+msgstr ""
+
 #. Title of the unaddable recipients confirmation alert shown when creating a group DM.
 #: src/features/channel/components/modals/UnaddableRecipientsConfirmModal.tsx
 msgid "Some users can't be added"
@@ -35096,6 +35356,14 @@ msgstr "Sorteringsläge: {label}"
 msgid "Sort results by"
 msgstr "Sortera resultat efter"
 
+#: src/features/app/config/AuditLogConstants.ts
+msgid "Sound created"
+msgstr ""
+
+#: src/features/app/config/AuditLogConstants.ts
+msgid "Sound deleted"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/NotificationsSections.ts
 msgid "Sound effect"
@@ -35106,10 +35374,45 @@ msgstr "Ljudeffekt"
 msgid "Sound for this scope"
 msgstr "Ljud för det här omfånget"
 
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Sound libraries"
+msgstr ""
+
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Sound name"
+msgstr ""
+
+#: src/features/app/config/AuditLogConstants.ts
+msgid "Sound updated"
+msgstr ""
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
+#: src/features/voice/components/SoundboardSoundModal.tsx
 msgid "Sound volume"
 msgstr "Ljudvolym"
+
+#. placeholder {0}: Math.round(volume)
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Sound volume: {0}%"
+msgstr "Sound volume: {0}%"
+
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
+#: src/features/user/components/modals/tabs/VoiceVideoTab.tsx
+#: src/features/user/components/settings_utils/section_registry/VoiceVideoSections.ts
+#: src/features/voice/components/SoundboardPicker.tsx
+msgid "Soundboard"
+msgstr ""
+
+#: src/features/user/components/settings_utils/GuildSettingsConstants.ts
+msgctxt "community-settings-tab"
+msgid "Soundboard"
+msgstr ""
+
+#: src/features/voice/components/SoundboardPicker.tsx
+#: src/features/voice/components/SoundboardVolumeSettings.tsx
+msgid "Soundboard volume"
+msgstr ""
 
 #. Section heading / tab label for the notification-sounds area.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -36253,6 +36556,11 @@ msgstr "Ignorera alla rollomnämnanden"
 msgid "Suppress embeds"
 msgstr "Dölj inbäddningar"
 
+#. Voice input processing profile that removes background noise with DeepFilterNet.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Suppress noise"
+msgstr ""
+
 #. Toggle label that suppresses role mentions in notifications.
 #: src/features/ui/action_menu/items/BulkSettingsMenuItems.tsx
 msgid "Suppress role mentions"
@@ -36266,6 +36574,11 @@ msgstr "Ignorera omnämnanden av dig från användare utan särskild behörighet
 #: src/features/user/components/settings_utils/section_registry/VoiceVideoSections.ts
 msgid "Suppression"
 msgstr "Undertryckning"
+
+#. Slider label in the advanced noise suppression settings.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "Suppression strength"
+msgstr ""
 
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for background surface tokens.
 #: src/features/theme_settings/utils/TokenGroups.ts
@@ -39472,6 +39785,10 @@ msgstr "Utlös React-krasch"
 msgid "Trim entrance sound"
 msgstr "Trimma anslutningsljud"
 
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Trim sound"
+msgstr ""
+
 #. Error displayed when the encoded trimmed audio exceeds the entrance sound size cap.
 #: src/features/voice/components/EntranceSoundTrimmerModal.tsx
 msgid "Trimmed clip is over the {limit} size limit. Try a shorter selection."
@@ -40404,6 +40721,7 @@ msgstr "okänd användare"
 #: src/features/devtools/utils/CommandUtils.ts
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogSentence.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
 #: src/features/lexical/composer/nodes/SlashSlotNode.ts
 #: src/features/voice/utils/VoiceSharedMessageDescriptors.ts
 #: src/features/webhook/components/WebhookListItem.tsx
@@ -40996,6 +41314,10 @@ msgstr "Ladda upp ett anpassat ljud som spelas automatiskt när du går med i en
 msgid "Upload a file"
 msgstr "Ladda upp en fil"
 
+#: src/features/voice/components/SoundboardSoundModal.tsx
+msgid "Upload a sound"
+msgstr ""
+
 #. Helper text under the role icon label in the community role editor.
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleIconField.tsx
 msgid "Upload an image or pick an emoji. Members get the icon of their highest role that has one."
@@ -41077,10 +41399,10 @@ msgstr "Ladda upp bilder och typsnitt som du kan använda i din CSS. Kopiera en 
 msgid "Upload new"
 msgstr "Ladda upp ny"
 
-#. Permission description in the role/permission editor for the Create Emoji & Stickers permission. Lets the member upload new custom expressions and edit the ones they uploaded.
+#. Permission description for Create Expressions. Lets the member upload emoji, stickers, and soundboard sounds and manage their own uploads.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "Upload new emoji and stickers, and manage your own creations."
-msgstr "Ladda upp nya emojier och klistermärken och hantera dina egna skapelser."
+msgid "Upload new emoji, stickers, and soundboard sounds, and manage your own creations."
+msgstr ""
 
 #. Description for the screen-share preview toggle in the informational modal.
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
@@ -41093,7 +41415,9 @@ msgid "Upload role icon"
 msgstr "Ladda upp rollikon"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
 #: src/features/user/components/settings_utils/section_registry/NotificationsSections.ts
+#: src/features/voice/components/SoundboardSoundModal.tsx
 msgid "Upload sound"
 msgstr "Ladda upp ljud"
 
@@ -41401,6 +41725,10 @@ msgstr "Använd emojier från andra communities."
 msgid "Use external emoji"
 msgstr "Använd externa emojier"
 
+#: src/features/permissions/utils/PermissionLabelDescriptors.ts
+msgid "Use External Sounds"
+msgstr ""
+
 #. Permission name: allows using stickers from other communities.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
 msgid "Use external stickers"
@@ -41455,6 +41783,10 @@ msgstr "Använd lösennycklar för att logga in utan lösenord"
 #: src/features/voice/components/EntranceSoundTrimmerModal.tsx
 msgid "Use selection"
 msgstr "Använd markering"
+
+#: src/features/permissions/utils/PermissionLabelDescriptors.ts
+msgid "Use Soundboard"
+msgstr ""
 
 #. Permission description in the channel-scoped permissions editor for the Use External Stickers permission. "Other communities" means stickers uploaded in a different Fluxer community.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -45696,58 +46028,3 @@ msgstr "Zooma in"
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Zoom out"
 msgstr "Zooma ut"
-
-#. English fallback; translation is needed.
-#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
-msgid "{0} of {maxSounds} sound slots used"
-msgstr "{0} of {maxSounds} sound slots used"
-
-#. English fallback; translation is needed.
-#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
-msgid "Add MP3, OGG, or WAV sounds for voice channels. Clips can be up to {maxDurationSeconds} seconds and {sizeLimit} after trimming."
-msgstr "Add MP3, OGG, or WAV sounds for voice channels. Clips can be up to {maxDurationSeconds} seconds and {sizeLimit} after trimming."
-
-#. English fallback; translation is needed.
-#: src/features/voice/components/SoundboardSoundModal.tsx
-msgid "Choose an MP3, OGG, or WAV clip up to {maxDurationSeconds} seconds and {sizeLimit} after trimming."
-msgstr "Choose an MP3, OGG, or WAV clip up to {maxDurationSeconds} seconds and {sizeLimit} after trimming."
-
-#. English fallback; translation is needed.
-#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
-msgid "Delete “{0}”? This cannot be undone."
-msgstr "Delete “{0}”? This cannot be undone."
-
-#. English fallback; translation is needed.
-#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
-msgid "Delete {0}"
-msgstr "Delete {0}"
-
-#. English fallback; translation is needed.
-#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
-msgid "Edit {0}"
-msgstr "Edit {0}"
-
-#. English fallback; translation is needed.
-#: src/features/voice/components/SoundboardPicker.tsx
-msgid "Favorite {0}"
-msgstr "Favorite {0}"
-
-#. English fallback; translation is needed.
-#: src/features/voice/components/SoundboardPicker.tsx
-msgid "Play {0}"
-msgstr "Play {0}"
-
-#. English fallback; translation is needed.
-#: src/features/guild/components/modals/guild_tabs/GuildSoundboardTab.tsx
-msgid "Preview {0}"
-msgstr "Preview {0}"
-
-#. English fallback; translation is needed.
-#: src/features/voice/components/SoundboardPicker.tsx
-msgid "Remove {0} from favorites"
-msgstr "Remove {0} from favorites"
-
-#. English fallback; translation is needed.
-#: src/features/voice/components/SoundboardSoundModal.tsx
-msgid "Sound volume: {0}%"
-msgstr "Sound volume: {0}%"

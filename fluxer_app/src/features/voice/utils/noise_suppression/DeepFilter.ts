@@ -6,12 +6,14 @@ import {Logger} from '@app/features/platform/utils/AppLogger';
 import {ensureDesktopModuleForAsset} from '@app/features/platform/utils/DesktopModuleAssets';
 import {acquireIdleVoiceInputContext, isVoiceInputSourceLive} from '@app/features/voice/engine/VoiceInputAudioContext';
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
+import {isSameDeepFilterTuning} from '@app/features/voice/utils/noise_suppression/DeepFilterTuning';
 import NoiseSuppressionAvailability, {
 	type NoiseSuppressionFailureReason,
 } from '@app/features/voice/utils/noise_suppression/NoiseSuppressionAvailability';
 import {getNoiseSuppressionBackendDescriptor} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionBackends';
 import {readRequestedNoiseSuppressionBackend} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionRuntime';
 import {getActiveVoiceProcessingMode} from '@app/features/voice/utils/VoiceProcessingProfile';
+import {reaction} from 'mobx';
 
 const logger = new Logger('DeepFilter');
 
@@ -21,9 +23,6 @@ const DEEP_FILTER_PROCESSOR_NAME = 'fluxer-deep-filter';
 const DEEP_FILTER_ASSET_IDLE_MS = 20_000;
 const DEEP_FILTER_ASSET_TOTAL_MS = 10 * 60_000;
 const DEEP_FILTER_BUILD_TIMEOUT_MS = 8000;
-const DEEP_FILTER_ATTEN_LIM_DB = 30;
-const DEEP_FILTER_INPUT_GAIN = 10;
-const DEEP_FILTER_OUTPUT_GAIN = 0.1;
 const DEEP_FILTER_HIGH_PASS_HZ = 60;
 const DEEP_FILTER_PREFETCH_IDLE_TIMEOUT_MS = 20_000;
 const DEEP_FILTER_PRIMED_TIMEOUT_MS = 500;
@@ -375,6 +374,7 @@ async function createDeepFilterNode(context: AudioContext): Promise<DeepFilterNo
 			controller.abort(new DeepFilterUnavailableError('build', 'DeepFilterNet did not start in time'));
 		}
 	}, 100);
+	const tuning = VoiceSettings.getDeepFilterTuning();
 	let node: AudioWorkletNode | null = null;
 	let listen: ((listener: DeepFilterMessageListener) => () => void) | null = null;
 	try {
@@ -389,9 +389,9 @@ async function createDeepFilterNode(context: AudioContext): Promise<DeepFilterNo
 			processorOptions: {
 				wasmModule: assets.module,
 				modelBytes: assets.modelBytes,
-				attenLimDb: DEEP_FILTER_ATTEN_LIM_DB,
-				inputGain: DEEP_FILTER_INPUT_GAIN,
-				outputGain: DEEP_FILTER_OUTPUT_GAIN,
+				attenLimDb: tuning.attenLimDb,
+				inputGain: tuning.inputGain,
+				outputGain: tuning.outputGain,
 				highPassHz: DEEP_FILTER_HIGH_PASS_HZ,
 			},
 		});
@@ -414,6 +414,11 @@ async function createDeepFilterNode(context: AudioContext): Promise<DeepFilterNo
 	NoiseSuppressionAvailability.clearBackendFailure('deep_filter');
 	const readyNode = node;
 	const readyListen = listen;
+	const stopTuningSync = reaction(
+		() => VoiceSettings.getDeepFilterTuning(),
+		(next) => readyNode.port.postMessage({type: 'tuning', ...next}),
+		{equals: isSameDeepFilterTuning, fireImmediately: true},
+	);
 	return {
 		node: readyNode,
 		flushAndAwaitPrimed: (signal) => {
@@ -423,6 +428,7 @@ async function createDeepFilterNode(context: AudioContext): Promise<DeepFilterNo
 		},
 		watch: (onFault) => watchDeepFilterNode(context, readyNode, readyListen, onFault),
 		dispose: () => {
+			stopTuningSync();
 			readyNode.disconnect();
 			readyNode.port.postMessage({type: 'dispose'});
 			readyNode.port.close();
