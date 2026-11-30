@@ -33,6 +33,7 @@ import {
 import {
 	getActiveInputDeviceLabel,
 	resolveVoiceProcessingFromStateForDeviceLabel,
+	usesSpeechLeveler,
 } from '@app/features/voice/utils/VoiceProcessingProfile';
 import {inputVoiceVolumePercentToGain} from '@app/features/voice/utils/VoiceVolumeUtils';
 import type {ProcessorOptions, Track, TrackProcessor} from 'livekit-client';
@@ -54,6 +55,7 @@ export interface VoiceInputConfig {
 	gateEnabled: boolean;
 	gateAuto: boolean;
 	gateThresholdRms: number;
+	speechLeveler: boolean;
 }
 
 export function isVoiceActivityGateEnabled(): boolean {
@@ -75,6 +77,7 @@ function resolveVoiceInputConfig(): VoiceInputConfig {
 		gateEnabled: isVoiceActivityGateEnabled(),
 		gateAuto: profile.mode !== 'custom' || VoiceSettings.getVadAutoSensitivity(),
 		gateThresholdRms: getLocalSpeakingThresholdRms(VoiceSettings.getVadThreshold()),
+		speechLeveler: usesSpeechLeveler(profile.mode, VoiceSettings.autoGainControl),
 	};
 }
 
@@ -249,6 +252,7 @@ export class VoiceInputGraph {
 			apply: config.gateEnabled && this.channelCount === 1,
 			auto: config.gateAuto,
 			manualThresholdRms: config.gateThresholdRms,
+			level: config.speechLeveler && this.channelCount === 1,
 		};
 	}
 

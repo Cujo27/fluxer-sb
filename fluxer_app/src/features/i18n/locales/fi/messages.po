@@ -16527,6 +16527,11 @@ msgstr "Ulkoisten linkkien varoitukset näytetään uudelleen. Sinun on lisätt�
 msgid "External links can be dangerous. Be careful."
 msgstr "Ulkoiset linkit voivat olla vaarallisia. Ole varovainen."
 
+#. Switch label in the advanced noise suppression settings. Turns on the DeepFilterNet post-filter.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "Extra cleanup"
+msgstr ""
+
 #. Short label in the selections tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.tsx
 msgid "Extra large"
@@ -30481,6 +30486,11 @@ msgstr "Jäähy poistettu käyttäjältä {targetUserTag}"
 #. Description for the suppress-noise option in the voice processing settings radio group.
 #: src/features/voice/components/voice_connection_status/AudioProcessingModal.tsx
 msgid "Removes background noise like keyboards and fans."
+msgstr ""
+
+#. Description for the post-filter switch. Written for non-technical users.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "Removes the faint leftover noise that can remain after the main filter. Turn it off if your voice sounds thin or dull."
 msgstr ""
 
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthPermissionsStep.tsx

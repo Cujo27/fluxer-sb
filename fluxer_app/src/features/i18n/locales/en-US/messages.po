@@ -16527,6 +16527,11 @@ msgstr "External link warnings will be shown again. You will need to add trusted
 msgid "External links can be dangerous. Be careful."
 msgstr "External links can be dangerous. Be careful."
 
+#. Switch label in the advanced noise suppression settings. Turns on the DeepFilterNet post-filter.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "Extra cleanup"
+msgstr "Extra cleanup"
+
 #. Short label in the selections tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.tsx
 msgid "Extra large"
@@ -30482,6 +30487,11 @@ msgstr "Removed timeout from {targetUserTag}"
 #: src/features/voice/components/voice_connection_status/AudioProcessingModal.tsx
 msgid "Removes background noise like keyboards and fans."
 msgstr "Removes background noise like keyboards and fans."
+
+#. Description for the post-filter switch. Written for non-technical users.
+#: src/features/user/components/modals/tabs/SuppressNoiseAdvancedSettings.tsx
+msgid "Removes the faint leftover noise that can remain after the main filter. Turn it off if your voice sounds thin or dull."
+msgstr "Removes the faint leftover noise that can remain after the main filter. Turn it off if your voice sounds thin or dull."
 
 #: src/features/auth/components/pages/oauth_authorize_page/OAuthPermissionsStep.tsx
 msgid "Removing permissions could limit the bot's features."

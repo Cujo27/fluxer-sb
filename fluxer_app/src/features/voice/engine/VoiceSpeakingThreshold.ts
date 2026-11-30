@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 const LOCAL_MIN_RMS = 0.0003;
-export const LOCAL_AUTO_MIN_RMS = 0.000003;
+// Floor for the automatic voice gate (-70 dBFS, the manual slider's minimum). Without it a silent mic drives the
+// threshold to near digital silence, and tiny echo-cancellation artifacts from other people's audio open the gate.
+export const LOCAL_AUTO_MIN_RMS = LOCAL_MIN_RMS;
 const LOCAL_DEFAULT_RMS = 0.008;
 export const LOCAL_MAX_RMS = 0.04;
 const SPEAKING_AUDIBLE_RMS = LOCAL_MIN_RMS;

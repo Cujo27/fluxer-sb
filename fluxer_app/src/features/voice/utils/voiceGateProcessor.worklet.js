@@ -5,6 +5,14 @@ const SEED_SECONDS = 0.3;
 const LOOKAHEAD_SECONDS = 0.01;
 const ATTACK_SECONDS = 0.005;
 const RELEASE_SECONDS = 0.02;
+// Speech leveler (replaces the browser's auto gain in "Suppress noise" mode). It sits after the noise filter and only
+// learns from blocks that cross the speech threshold, so it never turns up background noise in pauses.
+const LEVEL_TARGET_DB = -23; // average speech level, in dBFS
+const LEVEL_MIN_DB = -10;
+const LEVEL_MAX_DB = 18;
+const LEVEL_RISE_SECONDS = 0.3; // react quickly when you get louder
+const LEVEL_FALL_SECONDS = 1; // raise quiet speech more gently
+const LEVEL_GAIN_SECONDS = 0.05;
 
 class VoiceGateProcessor extends AudioWorkletProcessor {
 	constructor(options) {
@@ -13,6 +21,10 @@ class VoiceGateProcessor extends AudioWorkletProcessor {
 		this.apply = config.apply;
 		this.auto = config.auto;
 		this.manualThresholdRms = config.manualThresholdRms;
+		this.level = config.level === true;
+		this.levelDb = LEVEL_TARGET_DB;
+		this.levelGain = 1;
+		this.levelGainStep = 1 - Math.exp(-1 / (LEVEL_GAIN_SECONDS * sampleRate));
 		this.minRms = config.minRms;
 		this.maxRms = config.maxRms;
 		this.releaseFrames = Math.round((config.releaseMs / 1000) * sampleRate);
@@ -46,6 +58,9 @@ class VoiceGateProcessor extends AudioWorkletProcessor {
 			this.apply = data.apply;
 			this.auto = data.auto;
 			this.manualThresholdRms = data.manualThresholdRms;
+			const level = data.level === true;
+			if (level && !this.level) this.levelDb = LEVEL_TARGET_DB;
+			this.level = level;
 		};
 	}
 
@@ -81,6 +96,17 @@ class VoiceGateProcessor extends AudioWorkletProcessor {
 		return Math.min(this.maxRms, Math.max(this.minRms / 3, 10 ** ((floorBin / 2 - 120) / 20) * FLOOR_BIAS));
 	}
 
+	trackSpeechLevel(energy, length) {
+		const db = 10 * Math.log10(Math.max(1e-12, energy));
+		const seconds = db > this.levelDb ? LEVEL_RISE_SECONDS : LEVEL_FALL_SECONDS;
+		this.levelDb += (db - this.levelDb) * (1 - Math.exp(-length / (seconds * sampleRate)));
+	}
+
+	levelTargetGain() {
+		const gainDb = Math.min(LEVEL_MAX_DB, Math.max(LEVEL_MIN_DB, LEVEL_TARGET_DB - this.levelDb));
+		return 10 ** (gainDb / 20);
+	}
+
 	process(inputs, outputs) {
 		if (this.disposed) return false;
 		const input = inputs[0];
@@ -111,20 +137,24 @@ class VoiceGateProcessor extends AudioWorkletProcessor {
 		} else if (Math.sqrt(energy) >= thresholdRms) {
 			this.speaking = true;
 			this.silenceFrames = 0;
+			if (this.level) this.trackSpeechLevel(energy, length);
 		} else if (rms < thresholdRms * 0.7) {
 			this.silenceFrames += length;
 			if (this.silenceFrames >= this.releaseFrames) this.speaking = false;
 		} else this.silenceFrames = 0;
 		const open = !this.apply || this.speaking || (this.auto && this.frame < this.seedUntilFrame);
+		const levelTarget = this.level ? this.levelTargetGain() : 1;
 		for (let index = 0; index < length; index++) {
 			this.gain = open ? Math.min(1, this.gain + this.attackStep) : this.gain * this.releaseFactor;
+			this.levelGain += (levelTarget - this.levelGain) * this.levelGainStep;
+			const gain = this.gain * this.levelGain;
 			for (let channel = 0; channel < output.length; channel++) {
 				const value = input[channel]?.[index] ?? 0;
 				const sample = Number.isFinite(value) ? value : 0;
 				if (this.delayFrames > 0) {
-					output[channel][index] = this.delay[this.delayIndex] * this.gain;
+					output[channel][index] = this.delay[this.delayIndex] * gain;
 					this.delay[this.delayIndex] = sample;
-				} else output[channel][index] = sample * this.gain;
+				} else output[channel][index] = sample * gain;
 			}
 			if (this.delayFrames > 0) this.delayIndex = (this.delayIndex + 1) % this.delayFrames;
 		}

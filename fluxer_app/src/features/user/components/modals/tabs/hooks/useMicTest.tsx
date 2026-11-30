@@ -19,6 +19,7 @@ import {readRequestedNoiseSuppressionBackend} from '@app/features/voice/utils/no
 import {
 	applyContentHintToTrack,
 	resolveVoiceProcessing,
+	usesSpeechLeveler,
 	type VoiceProcessingMode,
 } from '@app/features/voice/utils/VoiceProcessingProfile';
 import {boostedVoiceVolumePercentToTrackVolume} from '@app/features/voice/utils/VoiceVolumeUtils';
@@ -242,6 +243,7 @@ export const useMicTest = (settings: MicTestSettings) => {
 					gateEnabled: false,
 					gateAuto: true,
 					gateThresholdRms: 0,
+					speechLeveler: usesSpeechLeveler(profile.mode, settings.autoGainControl),
 				}),
 				outputGain: boostedVoiceVolumePercentToTrackVolume(settings.outputVolume),
 				playbackTarget,

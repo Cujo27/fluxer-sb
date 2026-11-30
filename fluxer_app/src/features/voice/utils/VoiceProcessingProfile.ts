@@ -41,6 +41,12 @@ export function usesVoiceStyleProcessing(mode: VoiceProcessingMode): boolean {
 	return mode === 'suppress' || mode === 'voice';
 }
 
+// In "Suppress noise" the auto gain setting drives our own speech leveler after the noise filter instead of the
+// browser's, which runs before it and turns background noise up in pauses.
+export function usesSpeechLeveler(mode: VoiceProcessingMode, autoGainControl: boolean): boolean {
+	return mode === 'suppress' && autoGainControl;
+}
+
 function resolveBaseVoiceProcessing(
 	settings: VoiceProcessingSettingsLike,
 	backend: VoiceNoiseSuppressionBackend,
@@ -81,7 +87,7 @@ function resolveBaseVoiceProcessing(
 				...noiseSuppression,
 				mode: 'suppress',
 				echoCancellation: true,
-				autoGainControl: settings.autoGainControl,
+				autoGainControl: false,
 				contentHint: 'speech',
 			};
 		default:

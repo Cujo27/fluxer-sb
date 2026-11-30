@@ -114,6 +114,9 @@ function createDeepFilterBindings(module) {
 		setAttenLim(handle, attenLimDb) {
 			wasm.df_set_atten_lim(handle, attenLimDb);
 		},
+		setPostFilterBeta(handle, beta) {
+			wasm.df_set_post_filter_beta(handle, beta);
+		},
 		frameLength(handle) {
 			return wasm.df_get_frame_length(handle) >>> 0;
 		},
@@ -217,12 +220,16 @@ class DeepFilterProcessor extends AudioWorkletProcessor {
 		if (message.type === 'dispose') this.dispose();
 	}
 
-	applyTuning({attenLimDb, inputGain, outputGain}) {
+	applyTuning({attenLimDb, inputGain, outputGain, postFilterBeta}) {
 		if (Number.isFinite(inputGain) && inputGain > 0) this.inputGain = inputGain;
 		if (Number.isFinite(outputGain) && outputGain > 0) this.outputGain = outputGain;
-		if (!Number.isFinite(attenLimDb) || !this.running || !this.bindings || !this.handle) return;
+		if (!this.running || !this.bindings || !this.handle) return;
 		try {
-			this.bindings.setAttenLim(this.handle, attenLimDb);
+			if (Number.isFinite(attenLimDb)) this.bindings.setAttenLim(this.handle, attenLimDb);
+			// A beta of 0 turns the post-filter off.
+			if (Number.isFinite(postFilterBeta) && postFilterBeta >= 0) {
+				this.bindings.setPostFilterBeta(this.handle, postFilterBeta);
+			}
 		} catch (error) {
 			this.fail(String(error?.message ?? error));
 		}

@@ -11,6 +11,7 @@ export interface VoiceActivityGateConfig {
 	apply: boolean;
 	auto: boolean;
 	manualThresholdRms: number;
+	level: boolean;
 }
 
 export interface VoiceInputLevel {

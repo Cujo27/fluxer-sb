@@ -15,6 +15,7 @@ import {
 	clampDeepFilterTuningDb,
 	DEEP_FILTER_INPUT_GAIN_DB,
 	DEEP_FILTER_OUTPUT_GAIN_DB,
+	DEEP_FILTER_POST_FILTER_DEFAULT,
 	DEEP_FILTER_SUPPRESSION_DB,
 	type DeepFilterTuning,
 	resolveDeepFilterTuning,
@@ -85,6 +86,7 @@ export type VoiceSettingsUpdate = Partial<{
 	deepFilterSuppressionDb: number;
 	deepFilterInputGainDb: number;
 	deepFilterOutputGainDb: number;
+	deepFilterPostFilter: boolean;
 	cameraResolution: CameraResolution;
 	mirrorCamera: boolean;
 	screenshareResolution: ScreenshareResolution;
@@ -448,6 +450,7 @@ class VoiceSettings {
 	deepFilterSuppressionDb = DEEP_FILTER_SUPPRESSION_DB.default;
 	deepFilterInputGainDb = DEEP_FILTER_INPUT_GAIN_DB.default;
 	deepFilterOutputGainDb = DEEP_FILTER_OUTPUT_GAIN_DB.default;
+	deepFilterPostFilter = DEEP_FILTER_POST_FILTER_DEFAULT;
 	cameraResolution: CameraResolution = 'medium';
 	mirrorCamera = true;
 	screenshareResolution: ScreenshareResolution = 'medium';
@@ -630,6 +633,7 @@ class VoiceSettings {
 				'deepFilterSuppressionDb',
 				'deepFilterInputGainDb',
 				'deepFilterOutputGainDb',
+				'deepFilterPostFilter',
 				'cameraResolution',
 				'mirrorCamera',
 				'screenshareResolution',
@@ -883,6 +887,7 @@ class VoiceSettings {
 			clampDeepFilterTuningDb(DEEP_FILTER_SUPPRESSION_DB, this.deepFilterSuppressionDb),
 			clampDeepFilterTuningDb(DEEP_FILTER_INPUT_GAIN_DB, this.deepFilterInputGainDb),
 			clampDeepFilterTuningDb(DEEP_FILTER_OUTPUT_GAIN_DB, this.deepFilterOutputGainDb),
+			this.deepFilterPostFilter !== false,
 		);
 	}
 
@@ -1024,6 +1029,7 @@ class VoiceSettings {
 			this.deepFilterSuppressionDb = validated.deepFilterSuppressionDb;
 		if (validated.deepFilterInputGainDb !== undefined) this.deepFilterInputGainDb = validated.deepFilterInputGainDb;
 		if (validated.deepFilterOutputGainDb !== undefined) this.deepFilterOutputGainDb = validated.deepFilterOutputGainDb;
+		if (validated.deepFilterPostFilter !== undefined) this.deepFilterPostFilter = validated.deepFilterPostFilter;
 		if (validated.cameraResolution !== undefined) this.cameraResolution = validated.cameraResolution;
 		if (validated.mirrorCamera !== undefined) this.mirrorCamera = validated.mirrorCamera;
 		if (validated.screenshareResolution !== undefined) this.screenshareResolution = validated.screenshareResolution;
@@ -1163,6 +1169,8 @@ class VoiceSettings {
 				DEEP_FILTER_OUTPUT_GAIN_DB,
 				data.deepFilterOutputGainDb ?? this.deepFilterOutputGainDb,
 			),
+			deepFilterPostFilter:
+				typeof data.deepFilterPostFilter === 'boolean' ? data.deepFilterPostFilter : this.deepFilterPostFilter,
 			cameraResolution,
 			mirrorCamera: data.mirrorCamera ?? this.mirrorCamera,
 			screenshareResolution,

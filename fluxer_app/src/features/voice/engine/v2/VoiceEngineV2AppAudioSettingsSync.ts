@@ -8,6 +8,7 @@ import {isVoiceActivityGateEnabled} from '@app/features/voice/utils/VoiceInputPr
 import {
 	getActiveInputDeviceLabel,
 	resolveVoiceProcessingFromStateForDeviceLabel,
+	usesSpeechLeveler,
 	type VoiceProcessingMode,
 } from '@app/features/voice/utils/VoiceProcessingProfile';
 
@@ -17,6 +18,7 @@ export interface VoiceEngineV2AppAudioSettingsSnapshot {
 	readonly vadThreshold: number;
 	readonly vadAutoSensitivity: boolean;
 	readonly voiceActivityGate: boolean;
+	readonly speechLeveler: boolean;
 	readonly requestedInputDeviceId: string;
 	readonly effectiveInputDeviceId: string;
 	readonly activeInputDeviceLabel: string | null;
@@ -65,6 +67,7 @@ export function createVoiceEngineV2AppAudioSettingsSnapshot(): VoiceEngineV2AppA
 		vadThreshold: VoiceSettings.getVadThreshold(),
 		vadAutoSensitivity: VoiceSettings.getVadAutoSensitivity(),
 		voiceActivityGate: isVoiceActivityGateEnabled(),
+		speechLeveler: usesSpeechLeveler(profile.mode, VoiceSettings.autoGainControl),
 		requestedInputDeviceId: VoiceSettings.getInputDeviceId(),
 		effectiveInputDeviceId: resolveEffectiveInputDeviceId(),
 		activeInputDeviceLabel,
@@ -121,6 +124,7 @@ export function hasVoiceEngineV2InputProcessorSettingsChanged(
 	assertAudioSettingsSnapshot(current, 'current');
 	if (previous.noiseSuppressionBackend !== current.noiseSuppressionBackend) return true;
 	if (previous.voiceActivityGate !== current.voiceActivityGate) return true;
+	if (previous.speechLeveler !== current.speechLeveler) return true;
 	if (previous.vadAutoSensitivity !== current.vadAutoSensitivity) return true;
 	if (previous.vadThreshold !== current.vadThreshold) return true;
 	if (previous.inputVolume !== current.inputVolume) return true;

@@ -12,7 +12,7 @@ import {ME} from '@fluxer/constants/src/AppConstants';
 import {fromTimestamp} from '@fluxer/snowflake/src/SnowflakeUtils';
 import {useLingui} from '@lingui/react/macro';
 import type React from 'react';
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
 const logger = new Logger('UserProfilePopoutMessageInput');
 
@@ -26,6 +26,11 @@ export function UserProfilePopoutMessageInput({userId, displayName, onSent}: Use
 	const {i18n} = useLingui();
 	const [content, setContent] = useState('');
 	const [sending, setSending] = useState(false);
+	const inputRef = useRef<HTMLInputElement>(null);
+	// Focus as soon as the popout opens so typing goes straight into the message.
+	useEffect(() => {
+		inputRef.current?.focus({preventScroll: true});
+	}, []);
 	const submit = async () => {
 		const trimmed = content.trim();
 		if (!trimmed || sending) return;
@@ -51,6 +56,7 @@ export function UserProfilePopoutMessageInput({userId, displayName, onSent}: Use
 	};
 	return (
 		<Input
+			ref={inputRef}
 			value={content}
 			onChange={(event) => setContent(event.target.value)}
 			onKeyDown={handleKeyDown}

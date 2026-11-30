@@ -55,13 +55,18 @@ describe('DeepFilterNet tuning', () => {
 		expect(clampDeepFilterTuningDb(DEEP_FILTER_SUPPRESSION_DB, 500)).toBe(100);
 		expect(clampDeepFilterTuningDb(DEEP_FILTER_SUPPRESSION_DB, 0)).toBe(6);
 		expect(clampDeepFilterTuningDb(DEEP_FILTER_INPUT_GAIN_DB, 12.4)).toBe(12);
-		expect(clampDeepFilterTuningDb(DEEP_FILTER_INPUT_GAIN_DB, Number.NaN)).toBe(20);
+		expect(clampDeepFilterTuningDb(DEEP_FILTER_INPUT_GAIN_DB, Number.NaN)).toBe(0);
 	});
 
 	it('keeps the previous hard-coded gains as defaults', () => {
-		const tuning = resolveDeepFilterTuning(100, 20, -20);
+		const tuning = resolveDeepFilterTuning(100, 20, -20, true);
 		expect(tuning.attenLimDb).toBe(100);
 		expect(tuning.inputGain).toBeCloseTo(10);
 		expect(tuning.outputGain).toBeCloseTo(0.1);
+		expect(tuning.postFilterBeta).toBeGreaterThan(0);
+	});
+
+	it('turns the post-filter off with a beta of 0', () => {
+		expect(resolveDeepFilterTuning(50, 20, -20, false).postFilterBeta).toBe(0);
 	});
 });

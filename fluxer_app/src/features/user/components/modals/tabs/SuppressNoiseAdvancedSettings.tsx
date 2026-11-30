@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {Button} from '@app/features/ui/button/Button';
+import {Switch} from '@app/features/ui/components/form/FormSwitch';
 import {RESET_SLIDER_TO_DEFAULT_VALUE_DESCRIPTOR, Slider} from '@app/features/ui/components/Slider';
 import {canResetSliderValue, SliderResetIconButton} from '@app/features/ui/components/slider/SliderResetIconButton';
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
@@ -12,6 +13,7 @@ import VoiceSettings from '@app/features/voice/state/VoiceSettings';
 import {
 	DEEP_FILTER_INPUT_GAIN_DB,
 	DEEP_FILTER_OUTPUT_GAIN_DB,
+	DEEP_FILTER_POST_FILTER_DEFAULT,
 	DEEP_FILTER_SUPPRESSION_DB,
 	type DeepFilterTuningRange,
 } from '@app/features/voice/utils/noise_suppression/DeepFilterTuning';
@@ -61,6 +63,15 @@ const OUTPUT_GAIN_DESCRIPTION_DESCRIPTOR = msg({
 		'How loud your voice is after noise is removed. Change this if others say you sound too quiet or too loud. Your normal input volume slider works too.',
 	comment: 'Description for the output gain slider. Written for non-technical users.',
 });
+const POST_FILTER_DESCRIPTOR = msg({
+	message: 'Extra cleanup',
+	comment: 'Switch label in the advanced noise suppression settings. Turns on the DeepFilterNet post-filter.',
+});
+const POST_FILTER_DESCRIPTION_DESCRIPTOR = msg({
+	message:
+		'Removes the faint leftover noise that can remain after the main filter. Turn it off if your voice sounds thin or dull.',
+	comment: 'Description for the post-filter switch. Written for non-technical users.',
+});
 const RESET_TO_DEFAULTS_DESCRIPTOR = msg({
 	message: 'Reset to defaults',
 	comment: 'Button that restores all advanced noise suppression settings to their defaults.',
@@ -108,7 +119,7 @@ const TUNING_SLIDERS: ReadonlyArray<TuningSliderConfig> = [
 	},
 ];
 
-type TuningPatch = Partial<Record<TuningKey, number>>;
+type TuningPatch = Partial<Record<TuningKey, number>> & {deepFilterPostFilter?: boolean};
 
 function updateTuning(patch: TuningPatch): void {
 	VoiceSettingsCommands.update(patch);
@@ -125,9 +136,11 @@ export const SuppressNoiseAdvancedSettings = observer(function SuppressNoiseAdva
 	const descriptor = getNoiseSuppressionBackendDescriptor(readRequestedNoiseSuppressionBackend());
 	if (descriptor.engine !== 'deep_filter') return null;
 	const sliders = TUNING_SLIDERS.filter((slider) => !slider.requiresStrength || descriptor.usesSuppressionStrength);
-	const isAtDefaults = sliders.every((slider) => VoiceSettings[slider.key] === slider.range.default);
+	const isAtDefaults =
+		VoiceSettings.deepFilterPostFilter === DEEP_FILTER_POST_FILTER_DEFAULT &&
+		sliders.every((slider) => VoiceSettings[slider.key] === slider.range.default);
 	const resetAll = () => {
-		const patch: TuningPatch = {};
+		const patch: TuningPatch = {deepFilterPostFilter: DEEP_FILTER_POST_FILTER_DEFAULT};
 		for (const slider of sliders) patch[slider.key] = slider.range.default;
 		updateTuning(patch);
 	};
@@ -156,6 +169,14 @@ export const SuppressNoiseAdvancedSettings = observer(function SuppressNoiseAdva
 					<p className={voiceTabStyles.pttSettingDescription} data-flx="user.voice-tab.suppress-noise-advanced.intro">
 						{i18n._(ADVANCED_INTRO_DESCRIPTOR)}
 					</p>
+					<Switch
+						label={i18n._(POST_FILTER_DESCRIPTOR)}
+						description={i18n._(POST_FILTER_DESCRIPTION_DESCRIPTOR)}
+						value={VoiceSettings.deepFilterPostFilter}
+						onChange={(value) => updateTuning({deepFilterPostFilter: value})}
+						ariaLabel={i18n._(POST_FILTER_DESCRIPTOR)}
+						data-flx="user.voice-tab.suppress-noise-advanced.switch.post-filter"
+					/>
 					{sliders.map((slider) => {
 						const value = VoiceSettings[slider.key];
 						const update = (next: number) => updateTuning({[slider.key]: next});
