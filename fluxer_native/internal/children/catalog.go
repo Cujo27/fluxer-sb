@@ -103,7 +103,7 @@ var fluxerEnv = with(postgresEnv, map[string]string{
 	"FLUXER_SNOWFLAKE_SERVICE_REQUEST_TIMEOUT_MS":           "${FLUXER_SNOWFLAKE_SERVICE_REQUEST_TIMEOUT_MS:-}",
 	"FLUXER_SEARCH_ENGINE":                                  "${FLUXER_SEARCH_ENGINE:-meilisearch}",
 	"FLUXER_SEARCH_URL":                                     "${FLUXER_SEARCH_URL:-http://meilisearch:7700}",
-	"FLUXER_SEARCH_API_KEY":                                 "${MEILI_MASTER_KEY:-}",
+	"FLUXER_SEARCH_API_KEY":                                 "${FLUXER_SEARCH_API_KEY:-${MEILI_MASTER_KEY:-}}",
 	"FLUXER_SEARCH_USERNAME":                                "${FLUXER_SEARCH_USERNAME:-}",
 	"FLUXER_SEARCH_PASSWORD":                                "${FLUXER_SEARCH_PASSWORD:-}",
 	"FLUXER_SEARCH_TLS_REJECT_UNAUTHORIZED":                 "${FLUXER_SEARCH_TLS_REJECT_UNAUTHORIZED:-}",
@@ -318,6 +318,7 @@ var childEnv = map[string]map[string]string{
 		"FLUXER_API_PRESIGNED_ATTACHMENT_UPLOADS_ENABLED":  "${FLUXER_API_PRESIGNED_ATTACHMENT_UPLOADS_ENABLED:-true}",
 		"FLUXER_API_EMBEDDED_WORKER":                       "${FLUXER_API_EMBEDDED_WORKER:-false}",
 		"FLUXER_MEDIA_PROXY_ATTACHMENT_URL_SECRETS_BASE64": "${FLUXER_MEDIA_PROXY_ATTACHMENT_URL_SECRETS_BASE64:-}",
+		"FLUXER_UNFURL_ENABLED":                            "${FLUXER_UNFURL_ENABLED:-true}",
 	}),
 
 	spec.Gateway: with(fluxerEnv, map[string]string{
@@ -566,7 +567,9 @@ var directSettings = map[string]direct{
 	"FLUXER_HTTPS_PORT":          {"443", []string{edgeService}},
 	"FLUXER_RESTART_POLICY":      {"unless-stopped", []string{Fluxerd}},
 	spec.RustProcessEnv:          {"", []string{Fluxerd}},
+	spec.UnfurlEnabledEnv:        {"true", []string{Fluxerd}},
 	spec.RustWorkerThreadsEnv:    {"2", []string{spec.RustServer}},
+	spec.MeilisearchBundledEnv:   {"true", []string{Fluxerd}},
 	spec.StorageBackendEnv:       {"", []string{Fluxerd, spec.API, spec.Admin, spec.MediaProxy}},
 	spec.StorageReadOnlyEnv:      {"", []string{spec.API}},
 	spec.StorageUploadsTTLEnv:    {spec.DefaultUploadsTTL, []string{spec.API}},

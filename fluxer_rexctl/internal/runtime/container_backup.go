@@ -8,10 +8,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -30,6 +32,8 @@ const (
 )
 
 type containerBackups struct{ r *containerRT }
+
+func (containerBackups) Parts() []string { return backup.FluxerdParts }
 
 func (b containerBackups) volumeSize(ctx context.Context, e containerEngine) int64 {
 	var out bytes.Buffer
@@ -209,10 +213,14 @@ func (b containerBackups) Create(ctx context.Context, s *ui.Step, o BackupOption
 	}
 	defer os.Remove(partial)
 	args := []string{"backup", "--config", containerEnvFile, "--out", "-", "--reason", cmp.Or(o.Reason, "manual"), "--include", containerIncludeDir}
+	if len(o.Skip) > 0 {
+		args = append(args, "--skip", strings.Join(o.Skip, ","))
+	}
 	if s != nil && c.Running() {
 		s.Title("Pausing Fluxer to copy its data")
 	}
-	log := stepLog{s}
+	var said bytes.Buffer
+	log := io.MultiWriter(stepLog{s}, &said)
 	if c.Running() {
 		err = e.ExecSingle(ctx, r.name(), engine.ExecOptions{Stdout: out, Stderr: log}, append([]string{"fluxerd"}, args...)...)
 	} else {
@@ -228,6 +236,9 @@ func (b containerBackups) Create(ctx context.Context, s *ui.Step, o BackupOption
 		if errors.As(err, &exit) && exit.Code == fluxerdNoSpace {
 			return "", ui.Wrap(err, "There isn't enough free space in "+DataPlace(r.inst)+" to make the backup.", "Free up space on the disk that holds "+dataWhere(r.inst)+", then try again.")
 		}
+		if len(o.Skip) > 0 && strings.Contains(said.String(), "flag provided but not defined") {
+			return "", skipUnsupported(r.inst.State.Release, err)
+		}
 		return "", ContainerError(err, "Couldn't back up your instance.")
 	}
 	if _, err := backup.Verify(partial); err != nil {
@@ -237,7 +248,7 @@ func (b containerBackups) Create(ctx context.Context, s *ui.Step, o BackupOption
 		return "", err
 	}
 	if s != nil {
-		s.Item("copy", "Copied the database, uploads and search data", ui.StateOK, "")
+		s.Item("copy", copiedLine(o.Skip), ui.StateOK, "")
 	}
 	if !c.Running() {
 		return dest, nil
@@ -246,6 +257,17 @@ func (b containerBackups) Create(ctx context.Context, s *ui.Step, o BackupOption
 		return dest, &StartAgainError{Path: dest, Err: err}
 	}
 	return dest, nil
+}
+
+func skipUnsupported(release string, err error) error {
+	return &ui.ExitError{Code: ui.ExitRefused, Msg: "Fluxer " + release + " on this instance can't leave parts out of a backup.", Fix: "Run rexctl upgrade, then try again. Or run rexctl backup without --skip.", Err: err}
+}
+
+func copiedLine(skip []string) string {
+	if len(skip) == 0 {
+		return "Copied the database, uploads and search data"
+	}
+	return "Copied your data without " + ui.JoinAnd(backup.PartLabels(skip))
 }
 
 func prefixed(prefix string, files []engine.File) []engine.File {
@@ -259,11 +281,12 @@ func prefixed(prefix string, files []engine.File) []engine.File {
 
 func (r *containerRT) oneOff(version string, args []string) engine.SingleSpec {
 	s := engine.SingleSpec{
-		Name:   r.name() + "-" + strconv.FormatInt(time.Now().UnixNano(), 36),
-		Image:  ImageRef(version),
-		Cmd:    args,
-		Env:    []string{"FLUXER_BACKUP_ON_UPGRADE=false"},
-		Labels: map[string]string{LabelManagedBy: ManagedByRexctl},
+		Name:       r.name() + "-" + strconv.FormatInt(time.Now().UnixNano(), 36),
+		Image:      ImageRef(version),
+		Cmd:        args,
+		Env:        []string{"FLUXER_BACKUP_ON_UPGRADE=false"},
+		Labels:     map[string]string{LabelManagedBy: ManagedByRexctl},
+		ExtraHosts: slices.Clone(r.inst.State.ExtraHosts),
 	}
 	mountData(r.inst, &s, DataFolder(r.inst), ContainerData)
 	return s

@@ -71,6 +71,7 @@ type Env struct {
 	Parts         func(services []string) []string
 	ApplySettings func(ctx context.Context, changes map[string]*string) error
 	Resolve       func(ctx context.Context) error
+	OldAuthority  func(ctx context.Context) (was, now string, err error)
 
 	phase         Phase
 	prepared      bool
@@ -136,6 +137,7 @@ var order = []string{
 	"move-download",
 	"boot-unit",
 	"host-timers",
+	"timer-folder",
 	"origin",
 	"vapid",
 	"attachment-signatures",
@@ -145,6 +147,7 @@ var order = []string{
 	"health",
 	"certificate",
 	"local-certificate",
+	"old-authority",
 	"discovery",
 	"app-proxy-discovery",
 	"media-proxy-spool",
